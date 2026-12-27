@@ -15,6 +15,8 @@
 
  // No pinch or double tap zoom over the game.
  addEventListener('gesturestart',e=>e.preventDefault());
+ // Nor may the page itself move or bounce under the finger while walking.
+ addEventListener('touchmove',e=>{if(e.target.id==='c'&&e.cancelable)e.preventDefault()},{passive:false});
 
  // Pictures go through the iPhone's share list, which has "Save Image". A home screen app cannot download.
  if(iphone&&navigator.canShare){

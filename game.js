@@ -1671,26 +1671,38 @@ function tuneFrames(seconds){
  if(seconds>.023)b.slow++;
  if(b.seconds<.84)return;
  const fps=b.samples/b.seconds;
+ // Held: only a clear further drop means that the phone itself has become too slow.
+ if(b.held){if(fps<b.held*.85)b.held=b.before=0;b.seconds=b.samples=b.slow=0;return}
  // One large hitch should not demote a fast phone. Require several
  // stable seconds of headroom to increase quality again.
  if(q<3&&b.slow>=4&&fps<43){
-  q++;graphics();b.fast=0;b.cool=.7;
+  if(b.before&&fps<b.before*1.12){q=b.from;b.held=fps;graphics();b.cool=.7;b.seconds=b.samples=b.slow=0;return}
+  if(!b.before)b.from=q;
+  b.before=fps;q++;graphics();b.fast=0;b.cool=.7;
  }else if(q&&fps>55&&b.slow<2){
+  b.before=0;
   if(++b.fast>=7){q--;graphics();b.fast=0;b.cool=1.7}
  }else b.fast=0;
  b.seconds=b.samples=b.slow=0;
 }
+const SUN=new T.Vector3(-16,32,11),sunX=new T.Vector3(0,1,0).cross(SUN).normalize(),sunY=SUN.clone().normalize().cross(sunX);
+function placeSun(){
+ const t=48/sun.shadow.mapSize.x,a=look.x*sunX.x+look.z*sunX.z,b=look.x*sunY.x+look.z*sunY.z;
+ sun.target.position.set(look.x,0,look.z).addScaledVector(sunX,Math.round(a/t)*t-a).addScaledVector(sunY,Math.round(b/t)*t-b);
+ sun.position.copy(sun.target.position).add(SUN);
+}
 function updateShadow(dt){
  shadowAge+=dt;
- const interval=photo||q===0?0:q===1?1/32:q===2?1/24:1/18;
+ const interval=photo||q===0?0:q<3?0:1/30;
  const jump=Math.abs(look.x-shadowX)+Math.abs(look.z-shadowZ)>1;
  R.shadowMap.autoUpdate=false;
  R.shadowMap.needsUpdate=shadowAge>=interval-.001||jump||!sun.shadow.map;
  if(R.shadowMap.needsUpdate){shadowAge=0;shadowX=look.x;shadowZ=look.z}
 }
-function size(){if(!innerWidth||!innerHeight)return;W=innerWidth;Hh=innerHeight;graphics();R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.fov=W<Hh?46:36;cam.updateProjectionMatrix()}
+function size(){if(!innerWidth||!innerHeight||W===innerWidth&&Hh===innerHeight&&R.getPixelRatio()===sizedAt)return;W=innerWidth;Hh=innerHeight;graphics();R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.fov=W<Hh?46:36;cam.updateProjectionMatrix();sizedAt=R.getPixelRatio()}
+let sizedAt=0;
 function draw(dt){for(const k in batch)batch[k].count=0;const big=S.ride&&veh?1.22:1;const D=(W<Hh?clamp(20*Hh/W,28,46):clamp(52*Hh/W,28,32))*big;camD+=((photo?photo.d:D)-camD)*Math.min(1,dt*(photo?9:2.5));const f=1-Math.exp(-dt*10);const eye=focus||P,ease=focus?f*.45:f;if(relax)relaxStep(dt);else if(photo)photoStep(dt);else{look.x+=(eye.x-look.x)*ease;look.z+=(eye.z-look.z)*ease}
- const yw=photo?photo.yaw:YAW,cf=photo?Math.cos(photo.el)*1.015:.69,ch=photo?Math.sin(photo.el)*1.015:.745;cam.position.set(look.x+Math.sin(yw)*camD*cf,camD*ch,look.z+Math.cos(yw)*camD*cf);cam.lookAt(look.x,.6,look.z);sun.position.set(look.x-16,32,look.z+11);sun.target.position.set(look.x,0,look.z);
+ const yw=photo?photo.yaw:YAW,cf=photo?Math.cos(photo.el)*1.015:.69,ch=photo?Math.sin(photo.el)*1.015:.745;cam.position.set(look.x+Math.sin(yw)*camD*cf,camD*ch,look.z+Math.cos(yw)*camD*cf);cam.lookAt(look.x,.6,look.z);placeSun();
  cam.updateMatrixWorld();viewVolume.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  updateShadow(dt);day(dt);weatherLight();const ride=S.ride&&veh;shade.position.set(P.x,.105,P.z);shade.scale.setScalar(ride?2.1:1);me.scale.setScalar(ride?1.08:1.36);pose(me,P,dt,false);if(ride){me.position.set(P.x-Math.sin(P.ry)*.15*veh.big,.62*veh.big,P.z-Math.cos(P.ry)*.15*veh.big);me.p.L.rotation.x=me.p.R.rotation.x=-1.4;me.p.A.rotation.x=me.p.B.rotation.x=-1.1}me.tool.visible=!ride;me.tool.scale.setScalar(.88);
  if(ride){const b=1.55*veh.big;stack(S.bag,P.x-Math.sin(P.ry)*b,.68*veh.big,P.z-Math.cos(P.ry)*b,P.ry,0,96,true)}else stack(S.bag,P.x-Math.sin(P.ry)*.65,1+(reducedMotion.matches?0:.16*Math.sin(bagBounce*Math.PI/.17)),P.z-Math.cos(P.ry)*.65,P.ry,P.sp,64);
@@ -2295,11 +2307,27 @@ function setBackground(hidden){
  if(hidden){for(const k in keys)delete keys[k];joyEnd();save()}
  else awayIncome();
 }
+const rhythm={last:[],debt:0};
+function evenStep(dt){
+ const r=rhythm,L=r.last;
+ if(dt>.1){L.length=r.debt=0;return dt}
+ L.push(dt);if(L.length>40)L.shift();
+ if(L.length<8)return dt;
+ const m=[...L].sort((a,b)=>a-b)[L.length>>1],same=L.filter(v=>Math.abs(v-m)<m*.25),beat=same.reduce((a,v)=>a+v,0)/same.length;
+ const even=beat*Math.max(1,Math.round(dt/beat));
+ r.debt+=dt-even;
+ if(Math.abs(r.debt)>.06){r.debt=0;return dt}
+ const back=clamp(r.debt*.05,-beat*.03,beat*.03);r.debt-=back;
+ return even+back;
+}
 function frame(t){
  requestAnimationFrame(frame);
  let dt=prev?(t-prev)/1000:.016;prev=t;
  if(background||document.hidden||self.__hold)return;
  if(dt>.5)dt=.016;
+ // Before drawing: a new picture size empties the canvas, and doing it afterwards showed one blank frame.
+ if($('sheet').hidden&&$('dlg').hidden&&$('shot').hidden&&!photo)tuneFrames(dt);
+ dt=evenStep(dt);
  if($('dlg').hidden){
   let r=Math.min(dt,.1);
   while(r>0){step(Math.min(r,.034));r-=.034}
@@ -2311,7 +2339,6 @@ function frame(t){
  if(!covered||coveredTime>=1/15){
   draw(Math.min(coveredTime,.12));drawFl(coveredTime);hud(coveredTime);coveredTime=0;
  }
- if(!covered&&!photo)tuneFrames(dt);
  saveT+=dt;
  if(saveT>4){
   saveT=0;save();refresh=true;

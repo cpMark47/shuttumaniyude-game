@@ -1,5 +1,5 @@
 // Keeps one complete copy of the game on the phone. Never mixes files of two versions.
-const CACHE='shuttumaniyude-3.3-3b2de26aba',FILES=["./","art.js","baloo.woff2","baloo6.woff2","customers.js","data.js","foley.js","game.css","game.js","icon-180.png","icon-192.png","icon-512.png","icon-mask.png","landscape.js","life.js","looks.js","manifest.webmanifest","news.js","people.js","ranger.svg","sky.js","sound.js","three.min.js","treeline.svg","valley.svg","web.css","web.js","wildlife.js"];
+const CACHE='shuttumaniyude-3.3-a166f9aee0',FILES=["./","art.js","baloo.woff2","baloo6.woff2","customers.js","data.js","foley.js","game.css","game.js","icon-180.png","icon-192.png","icon-512.png","icon-mask.png","landscape.js","life.js","looks.js","manifest.webmanifest","news.js","people.js","ranger.svg","sky.js","sound.js","three.min.js","treeline.svg","valley.svg","web.css","web.js","wildlife.js"];
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('shuttumaniyude-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 addEventListener('message',e=>{if(e.data==='use')skipWaiting()});
