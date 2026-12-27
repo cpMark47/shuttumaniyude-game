@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 86" preserveAspectRatio="xMidYMax slice">
+ <defs>
+  <linearGradient id="light" x2="1" y2=".08">
+   <stop stop-color="#175052"/><stop offset=".43" stop-color="#1c6562"/><stop offset=".72" stop-color="#419584"/><stop offset="1" stop-color="#a4c99a"/>
+  </linearGradient>
+  <path id="fir" d="M0-48l-8 19h4l-8 13h5L-16 0H16L7-16h5L4-29h4z"/>
+  <path id="birch" d="M0-43l-5 18h3l-7 13h5L-11 0h22L4-12h5L2-25h3z"/>
+ </defs>
+ <path fill="url(#light)" d="M0 0H600V86H0z"/>
+ <circle cx="452" cy="43" r="49" fill="#fff5bb" opacity=".11"/>
+ <circle cx="452" cy="43" r="36" fill="#fff3b2" opacity=".26"/>
+ <circle cx="452" cy="43" r="26" fill="#ffe18a"/>
+ <path fill="#d0ead2" opacity=".62" d="M382 38q0-4 10-5 8-13 20-4 9-2 12 4h10q8 2 4 5zM484 15q5-4 13-3 13-14 26-1 15-2 18 4z"/>
+ <path fill="#519984" d="M216 86l83-44 37 13 64-37 57 36 58-30 39 17 46-12v57z"/>
+ <path fill="#316e66" d="M0 59l122 18 66-6 63 4 83-34 65 20 56 7 38-27 36 7 27-11 44 6v43H0z"/>
+ <path fill="#1d5454" d="M0 53q62 24 148 19t165-5q120 28 220-14l67-12v45H0z"/>
+ <g fill="#26605b">
+  <use href="#fir" x="524" y="78"/><use href="#birch" x="540" y="71"/><use href="#fir" x="553" y="60"/>
+  <use href="#birch" x="564" y="55"/><use href="#fir" x="580" y="65"/><use href="#fir" x="600" y="46"/>
+  <use href="#birch" x="357" y="85"/><use href="#fir" x="377" y="86"/>
+ </g>
+ <g fill="#113f43" opacity=".92">
+  <path d="M0 55q63 12 128 31H0zM394 86q93-10 206-46v46z"/>
+  <use href="#fir" x="10" y="62"/><use href="#birch" x="33" y="70"/><use href="#fir" x="64" y="84"/>
+  <use href="#birch" x="469" y="89"/><use href="#fir" x="499" y="80"/><use href="#birch" x="518" y="83"/>
+  <use href="#fir" x="558" y="73"/><use href="#birch" x="575" y="76"/><use href="#fir" x="593" y="59"/>
+ </g>
+ <path d="M332 25q6-2 10 4 3-6 10-7m9-8q4-1 7 3 3-4 7-4" stroke="#ffefbe" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

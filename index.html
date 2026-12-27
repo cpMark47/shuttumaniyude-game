@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>shuttumaniyude game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="ranger.svg">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="web.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#48bccd">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="shuttumaniyude">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="gold" x2=".23" y2="1"><stop stop-color="#fff49e"/><stop offset=".48" stop-color="#ffcf28"/><stop offset="1" stop-color="#ff990a"/></linearGradient>
+  <linearGradient id="leather" x2="0" y2="1"><stop stop-color="#ff9852"/><stop offset="1" stop-color="#dc4224"/></linearGradient>
+  <symbol id="coin" viewBox="0 0 48 48">
+   <circle cx="24" cy="25" r="21" fill="#e58818"/>
+   <circle cx="24" cy="22" r="20" fill="url(#gold)"/>
+   <circle cx="24" cy="22" r="14.5" stroke="#e08516" fill="url(#gold)"/>
+   <path d="M10 16q3-8 13-9" stroke="#fffdda" fill="none" stroke-width="3"/>
+   <path d="M28 16c-9-4-13 4-4 6s5 10-5 6m5-16v3m0 15v3" stroke="#a7520e" fill="none" stroke-width="3.8"/>
+  </symbol>
+  <symbol id="pack" viewBox="0 0 48 48">
+   <rect x="17" y="3" width="14" height="10" rx="5" fill="#84432a"/>
+   <rect x="3" y="23" width="42" height="18" rx="5" fill="#e58727"/>
+   <rect x="8" y="8" width="32" height="37" rx="8" fill="url(#leather)"/>
+   <path d="M9 20h30M15 14h15" stroke="#ffca7b"/>
+   <rect x="13" y="26" width="22" height="15" rx="4" fill="#ffb637"/>
+   <path d="M14 31h20" stroke="#b26024"/>
+   <rect x="21" y="19" width="6" height="9" rx="1" fill="#fff1c6"/>
+  </symbol>
+  <symbol id="box" viewBox="0 0 48 48">
+   <path fill="#c77538" d="M4 12l22-8 18 7v27l-21 7-19-7z"/>
+   <path fill="#ffcf6a" d="M4 12l22-8 18 7-21 8z"/>
+   <path fill="#ffac50" d="M4 12l19 7v26L4 38z"/>
+   <path stroke="#834520" d="M5 20l18 7 20-8M5 29l18 7 20-8"/>
+   <path fill="#ffcf7f" d="M8 13l20-8 8 3-20 9v11L8 25zM28 22l12-5v5l-12 5z"/>
+  </symbol>
+  <symbol id="map" viewBox="0 0 48 48">
+   <path fill="#fff0ae" d="M4 12l13-5 14 6 13-5v30l-13 5-14-5-13 5z"/>
+   <path fill="#8bce57" stroke="none" d="M6 20l10-6 16 8 10-6v12l-11 8-14-7-11 6z"/>
+   <path fill="none" d="M17 8v29m14-24v29" stroke="#a7672c"/>
+   <path fill="#ff5a37" d="M36 14c0 7-9 15-9 15s-9-8-9-15a9 9 0 1118 0z"/>
+   <circle cx="27" cy="14" r="3.7" fill="#fffad5"/>
+  </symbol>
+  <symbol id="scroll" viewBox="0 0 48 48">
+   <path fill="#ffdf81" d="M12 5h26q7 0 6 10h-9v28H9z"/>
+   <path fill="#fff3bc" d="M5 35h3V11q0-6 6-6h24q-5 1-5 8v23q0 5 4 7H11z"/>
+   <path fill="#eda64a" d="M4 35h24q0 7 8 8H12q-8 0-8-8z"/>
+   <path fill="none" stroke="#308b39" stroke-width="4.6" d="M14 21l5 5 9-12"/>
+  </symbol>
+  <symbol id="paper" viewBox="0 0 48 48">
+   <path fill="#e9c98a" d="M36 14h8v24q0 5-5 5h-6z"/>
+   <path fill="#fffaf0" d="M4 5h32v33q0 5 4 5H10q-6 0-6-6z"/>
+   <path fill="none" stroke="#d74c2b" stroke-width="4" d="M10 12h20"/>
+   <path fill="#7cc4ea" stroke-width="2" d="M10 19h9v9h-9z"/>
+   <path fill="none" d="M24 20h6M24 27h6M10 35h20"/>
+  </symbol>
+  <symbol id="arrows" viewBox="0 0 48 48">
+   <path fill="url(#gold)" d="M5 29l19-13 19 13v14L24 31 5 43zM5 15L24 2l19 13v13L24 16 5 28z"/>
+   <path d="M10 15l14-9 10 7" fill="none" stroke="#fffbd0"/>
+  </symbol>
+  <symbol id="camera" viewBox="0 0 48 48">
+   <path fill="#347e88" d="M4 15h10l4-7h12l4 7h10v25H4z"/><path d="M6 22h36" stroke="#9ee4cf" stroke-width="4"/>
+   <circle cx="24" cy="26" r="11" fill="#fff3c8"/><circle cx="24" cy="26" r="7" fill="#284356"/><circle cx="22" cy="24" r="2" fill="#fff" stroke="none"/><circle cx="38" cy="19" r="2" fill="#ffca64" stroke="none"/>
+  </symbol>
+  <symbol id="leaf" viewBox="0 0 48 48"><path d="M10 38Q-2 14 41 4q6 36-23 36z" fill="#74cf6e"/><path d="M5 44l28-29M17 31l-1-11m6 6 10 1" fill="none" stroke="#136052"/></symbol>
+  <symbol id="speaker" viewBox="0 0 48 48"><path d="M4 17h8L26 6v36L12 31H4z" fill="#ffb24e"/><path d="M32 15q8 9 0 18m6-25q14 16 0 32" fill="none" stroke="#207768" stroke-width="4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M6 12V8a6 6 0 1 1 12 0v4" fill="none"/><rect x="3" y="11" width="18" height="11" rx="3" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="1.6" fill="white" stroke="none"/></symbol>
+  <symbol id="sunny" viewBox="0 0 24 24"><g stroke="#d77c13" stroke-width="2"><circle cx="12" cy="12" r="5.5" fill="#ffcf37"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M14 2A10 10 0 1 0 22 16Q9 19 14 2" stroke="#6366a3" fill="#ada9f9" stroke-width="2"/></symbol>
+  <symbol id="rain" viewBox="0 0 24 24"><path d="M6 14Q-1 10 6 7Q10-2 17 6Q26 7 20 14z" fill="#a0dded" stroke="#326482" stroke-width="1.8"/><path d="M7 17l-1 3m6-3-1 5m6-5-1 3" stroke="#268cc6"/></symbol>
+  <symbol id="snow" viewBox="0 0 24 24"><path d="M12 1v22M3 6l18 12M3 18 21 6M9 4l3 2 3-2M9 20l3-2 3 2" fill="none" stroke="#439ac6"/></symbol>
+  <symbol id="mist" viewBox="0 0 24 24"><path d="M2 6h14M7 12h15M3 18h16" stroke="#678d90"/></symbol>
+ </defs>
+</svg>
+<div id="load"><img src="ranger.svg" alt=""><h1>shuttumaniyude <em>game</em></h1><span id="lmsg">Growing the forest…</span></div>
+<canvas id="c" aria-label="Game view. Drag, use WASD or the arrow keys to walk."></canvas>
+<div id="interface">
+ <div class="hud" id="tl">
+  <div class="pill money"><svg><use href="#coin"/></svg><span id="cash">$0</span></div>
+  <div class="pill meter" id="bag" title="Backpack"><svg><use href="#pack"/></svg><span id="bagt">0/20</span><i></i></div>
+  <button class="pill meter" id="sto" aria-label="Storage"><svg><use href="#box"/></svg><span id="stt">0/80</span><i></i></button>
+  <div class="pill" id="boost" hidden></div>
+ </div>
+ <div class="hud" id="tr">
+  <button class="pill" id="mapb" aria-label="Map"><svg><use href="#map"/></svg><span class="location"><span id="place">Pine camp</span><small><svg><use id="skyIcon" href="#sunny"/></svg><span id="season"></span></small></span></button>
+  <button class="sq" id="newsb" aria-label="News"><svg><use href="#paper"/></svg><span class="badge" id="unread" hidden></span></button>
+  <button class="sq" id="snd" aria-label="Sound, relax and photo settings"></button>
+ </div>
+ <div id="target" hidden><svg viewBox="0 0 48 40"><path fill="url(#gold)" d="M4 5l20 8L44 5V17L24 36 4 17z"/><path fill="none" stroke="#fff6af" d="M9 11l15 6 15-6"/></svg></div>
+ <div class="hud" id="goal"><div class="medal"><img alt="" id="taskIcon"></div><div><div class="objective"><b id="task"></b><small id="step" hidden></small></div><span id="hint"></span></div></div>
+ <button class="hud big" id="goals"><svg><use href="#scroll"/></svg>Goals<span class="badge" id="rewards" hidden></span></button>
+ <button class="hud big" id="hop" hidden>Hop off</button>
+ <button class="hud big" id="up"><svg><use href="#arrows"/></svg>Upgrades<span class="badge" id="n" hidden></span></button>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="ban"><b></b></div>
+<div id="ticker"><b></b></div>
+<div id="rhint" role="status"><b>Drag to look around. Tap to go back.</b></div>
+<div id="photo" hidden>
+ <div id="phint"><b>Drag to move. Pinch to zoom, twist to turn.</b></div>
+ <button id="pclose" aria-label="Close photo mode"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+ <button id="psnap" aria-label="Take a picture"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+ <div id="ptools">
+  <button data-p="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h9a6 6 0 010 12h-3"/></svg></button>
+  <button data-p="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9h-9a6 6 0 000 12h3"/></svg></button>
+  <button data-p="low" aria-label="Look from lower"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+  <button data-p="high" aria-label="Look from higher"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <button data-p="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button data-p="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ </div>
+</div>
+<div id="shot" hidden><div role="dialog" aria-modal="true" aria-label="Your picture"><img alt="Your picture"><p role="status"></p><nav><button id="ssave" class="big">Save</button><button id="sshare" class="big alt">Share</button><button id="sback" class="big back">Back</button></nav></div></div>
+<div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="heading">
+ <header><img src="ranger.svg" alt=""><h2 id="heading">Upgrades</h2><div class="money"><svg><use href="#coin"/></svg><span id="scash"></span></div><button class="sq" id="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+ <div id="tabs" role="tablist"></div><div id="filters" hidden><b id="filterTitle" hidden></b><select aria-label="Section" id="section"></select><button id="readyOnly" aria-pressed="false">Can buy</button></div><div id="list" tabindex="-1"></div>
+</div></div>
+<div id="dlg" hidden><div role="dialog" aria-modal="true"><img src="ranger.svg" alt=""><h2></h2><p></p><button class="big">Collect</button></div></div>
+<script>
+function startupError(){
+ const m=document.getElementById('lmsg');
+ if(!m || m.querySelector('button'))return;
+ m.textContent='Couldn’t open the valley. Close the game and open it again. If that does not help, update your phone.';
+ const retry=document.createElement('button');
+ retry.textContent='Try again';retry.className='big';retry.onclick=()=>location.reload();m.append(retry);
+}
+addEventListener('error',startupError);
+addEventListener('unhandledrejection',startupError);
+</script>
+<script src="web.js"></script><script src="three.min.js"></script><script src="data.js"></script><script src="art.js"></script><script src="landscape.js"></script><script src="looks.js"></script><script src="customers.js"></script><script src="news.js"></script><script src="foley.js"></script><script src="sound.js"></script><script src="wildlife.js"></script><script src="sky.js"></script><script src="people.js"></script><script src="life.js"></script><script src="game.js"></script>
+</body></html>
