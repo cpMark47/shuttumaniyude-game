@@ -62,6 +62,12 @@ function valleySound(){
    data[i]=k<1?noise[i]*Math.sqrt(k)+noise[length+i]*Math.sqrt(1-k):noise[i];
   }
   clips.wind=bed;
+  // A short flutter of air as the courier slows down, with no sustained motor noise.
+  let rotor=0;
+  clips.air=sample(.52,t=>{
+   rotor+=.16*(Math.random()*2-1-rotor);
+   return rotor*.43*Math.sin(Math.PI*t/.52)**2*(.8+.2*Math.cos(tau*(35*t-14*t*t)));
+  });
   // Soft rain: brighter noise with small random drops.
   const wet=buffer(rate*3),drops=wet.getChannelData(0);let a=0,b=0,tick=0;
   for(let i=0;i<drops.length;i++){const v=Math.random()*2-1;a+=.32*(v-a);b+=.05*(a-b);if(Math.random()<.0009)tick=.5+Math.random()*.5;tick*=.985;drops[i]=(a-b)*.5+tick*v*.16}
@@ -190,6 +196,7 @@ function valleySound(){
     play(clips['pine'+chain[k]%3],elapsed<.10?.58:.82,jitter,0,lane);
     break;
    case 'catch':play(clips.catch,.36,jitter*(1+.035*chain[k]),0,lane);break;
+   case 'air':play(clips.air,.56,jitter,0,pan[2]);break;
    case 'bundle':play(clips.bundle,.79,jitter,0,lane);break;
    case 'till':play(clips['till'+(chain[k]%2)],.85*level,jitter,0,lane);break;
    case 'pick':play(clips.pick,.38,pitch*.89);break;

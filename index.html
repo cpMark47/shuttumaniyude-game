@@ -87,7 +87,7 @@
 <div id="interface">
  <div class="hud" id="tl">
   <div class="pill money"><svg><use href="#coin"/></svg><span id="cash">$0</span></div>
-  <div class="pill meter" id="bag" title="Backpack"><svg><use href="#pack"/></svg><span id="bagt">0/20</span><i></i></div>
+  <button class="pill meter" id="bag" aria-label="Backpack and Drone Sell" title="Backpack · Drone Sell"><svg><use href="#pack"/></svg><span id="bagt">0/20</span><i></i><small>Sell</small></button>
   <button class="pill meter" id="sto" aria-label="Storage"><svg><use href="#box"/></svg><span id="stt">0/80</span><i></i></button>
   <div class="pill" id="boost" hidden></div>
  </div>
@@ -123,6 +123,12 @@
 <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="heading">
  <header><img src="ranger.svg" alt=""><h2 id="heading">Upgrades</h2><div class="money"><svg><use href="#coin"/></svg><span id="scash"></span></div><button class="sq" id="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
  <div id="tabs" role="tablist"></div><div id="filters" hidden><b id="filterTitle" hidden></b><select aria-label="Section" id="section"></select><button id="readyOnly" aria-pressed="false">Can buy</button></div><div id="list" tabindex="-1"></div>
+ <section id="droneSheet" hidden>
+  <div class="airIntro"><img src="drone.svg" alt=""><div><b>Backpack pickup</b><span>Choose what to sell. The drone comes to you.</span></div></div>
+  <div class="airTools"><b id="airCount"></b><button id="airAll"></button></div>
+  <div id="airItems" aria-label="Backpack contents"></div>
+  <footer><button id="airSend" class="big"><span>Call drone</span><span aria-live="polite"><svg><use href="#coin"/></svg><b id="airTotal"></b></span></button></footer>
+ </section>
 </div></div>
 <div id="dlg" hidden><div role="dialog" aria-modal="true"><img src="ranger.svg" alt=""><h2></h2><p></p><button class="big">Collect</button></div></div>
 <script>

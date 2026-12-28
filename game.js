@@ -56,7 +56,7 @@ const batch={};
 const models={
  glint:[['d',0xfffbe0,.14,.56,.12],['d',0xffdf79,.49,.13,.11],['d',0xffffff,.18,.2,.14,0,0,.04]],
  shaving:[['b',0xfff3b7,.37,.067,.103]],
- ...ITEM_ART,...WILD_ART,...FOOD_ART,...SKY_ART,...LIFE_ART};
+ ...ITEM_ART,...WILD_ART,...FOOD_ART,...SKY_ART,...LIFE_ART,...DRONE_ART};
 const glow=new T.MeshBasicMaterial({vertexColors:true});
 for(const k in models){const m=new T.InstancedMesh(build(models[k]),['glint','shaving','pollen','zz','spark','flare0','flare1','flare2','coin','heart'].includes(k)?glow:mat,k in ITEMS||k=='cash'?520:180);m.frustumCulled=false;m.castShadow=k in ITEMS||k in FOOD_ART;m.receiveShadow=false;m.count=0;batch[k]=m;scene.add(m)}
 // Restrict dynamic items to the camera, with a margin for long shapes
@@ -823,6 +823,95 @@ function recordSale(it,n){
 }
 $('bag').addEventListener('animationend',e=>e.currentTarget.classList.remove('loaded'));
 $('cash').parentElement.addEventListener('animationend',e=>e.currentTarget.classList.remove('collect'));
+
+// A drone pays the current item value, including global and seasonal bonuses.
+// Quote once per visit so production, the clock and boosts never change a tapped price.
+let airTrip=null;
+function showPickup(){
+ const counts=new Map(),list=$('airItems'),send=$('airSend'),all=$('airAll');
+ for(const it of S.bag)counts.set(it,(counts.get(it)||0)+1);
+ const lots=[],mult=priceMul();
+ list.replaceChildren();
+ function update(){
+  let n=0,cash=0;
+  for(const lot of lots)if(lot.selected){n+=lot.qty;cash+=lot.price}
+  set($('airCount'),n+' of '+S.bag.length+' selected');
+  set(all,n===S.bag.length?'Clear all':'Select all');
+  send.disabled=!n;set($('airTotal'),fmt(cash));
+ }
+ for(const [it,qty] of counts){
+  const row=document.createElement('button'),icon=new Image(),name=document.createElement('span'),value=document.createElement('b');
+  const price=Math.round(qty*worth(it)*mult*hot(it));
+  const lot={it,qty,price,selected:true,row};lots.push(lot);
+  row.className='airLot';row.dataset.item=it;row.setAttribute('aria-pressed','true');
+  icon.alt='';icon.src=(pics[it]||pics.pack).url;
+  name.textContent=ITEMS[it].n+' × '+qty;value.textContent=fmt(price);
+  row.append(icon,name,value,document.createElement('i'));
+  row.onclick=()=>{lot.selected=!lot.selected;row.setAttribute('aria-pressed',lot.selected);update()};
+  list.append(row);
+ }
+ const empty=!lots.length;
+ all.parentElement.hidden=send.parentElement.hidden=empty;
+ if(empty){
+  const msg=document.createElement('p');msg.textContent='Your backpack is empty.';list.append(msg);
+ }
+ all.onclick=()=>{
+  const select=lots.some(l=>!l.selected);
+  for(const lot of lots){lot.selected=select;lot.row.setAttribute('aria-pressed',select)}
+  update();
+ };
+ send.onclick=()=>{
+  if(airTrip||send.disabled||tab!=='drone'||$('sheet').hidden)return;
+  const sold=lots.filter(l=>l.selected);
+  if(sold.some(l=>bagN(l.it)!==l.qty))return showPickup();
+  const types=new Set(sold.map(l=>l.it)),load=S.bag.filter(it=>types.has(it));
+  if(!load.length)return;
+  send.disabled=true;
+  // Reserve only the quoted goods. A normal saved coin pickup owns the payment,
+  // so backgrounding or reloading during the flight cannot lose or repeat a sale.
+  airTrip={t:0,load,before:S.bag};
+  S.bag=S.bag.filter(it=>!types.has(it));
+  for(const l of sold)recordSale(l.it,l.qty);
+  S.pickups.push({sale:true,value:sold.reduce((v,l)=>v+l.price,0),left:1.12});
+  setDroneBusy(true);unloading=false;sugT=0;closeSheet();sfx('air');
+ };
+ list.scrollTop=0;update();
+}
+function setDroneBusy(busy){
+ const b=$('bag');b.disabled=busy;b.classList.toggle('inFlight',busy);
+ set(b.querySelector('small'),busy?'Flying':'Sell');
+}
+// Approach from the right, hover beside the moving player, lift the parcel and bank away.
+function airPosition(t){
+ const enter=Math.max(0,1-t/.52)**2,exit=Math.max(0,(t-1.04)/.65)**2;
+ const dx=2.4+(reducedMotion.matches?0:enter*15-exit*19);
+ return [P.x+dx*Math.cos(YAW),3.62+.09*Math.sin(t*10)+2*enter+5*exit,P.z-dx*Math.sin(YAW)-.65-exit*5];
+}
+function stepDrone(dt){
+ const trip=airTrip,prev=trip.t,t=trip.t+=dt;
+ if(prev<.46&&t>=.46){
+  const [x,y,z]=bagTarget(),load=trip.load,n=Math.min(load.length,8);
+  const dest=()=>{const at=airPosition(trip.t);at[1]-=.88;return at};
+  for(let i=0;i<n;i++)fly(load[Math.floor(i*load.length/n)],x+rnd(-.22,.22),y+i*.08,z,dest,null,.22+.023*i,'serve',.3-i*.09);
+  sfx('bundle');
+ }
+ if(prev<.86&&t>=.86){
+  const [x,y,z]=airPosition(t);
+  for(let i=-1;i<=1;i++)fly('coin',x+i*.2,y-.7,z,()=>[P.x,1.6,P.z],null,.26+i*.035,'sale',i*.65);
+  sfx('till',.45,.65);
+ }
+ if(t>=1.69){airTrip=null;setDroneBusy(false)}
+}
+function drawDrone(t){
+ const [x,y,z]=airPosition(t),c=Math.cos(YAW),s=Math.sin(YAW);
+ const size=reducedMotion.matches?clamp(Math.min(t,1.69-t)*7,0,1):1;
+ put('airBody',x,y,z,YAW,size);
+ for(const i of [-1,1])for(const j of [-1,1]){
+  const a=i*1.09*size,b=j*.79*size;
+  put('airRotor',x+c*a+s*b,y+.44*size,z-s*a+c*b,YAW+(reducedMotion.matches?0:t*24*i*j),size);
+ }
+ if(t>.67)put('airParcel',x,y,z,YAW,size*Math.min(1,(t-.67)/.15));
+}
 // A short trail leads along the main path. Nearby coins lift into the
 // backpack on their own. Collected coins and payouts have independent timers.
 function sweepCoins(dt){
@@ -1075,6 +1164,7 @@ function step(dt){time+=dt;bagBounce=Math.max(0,bagBounce-dt);if(boost>0)boost-=
    break}}
  }else{P.sp=0;dwell=0}
  for(const k in markets)updateMarket(markets[k],dt);
+ if(airTrip)stepDrone(dt);
  collectCoins(dt);
  // fields
  const wet=watering();
@@ -1740,7 +1830,9 @@ function draw(dt){for(const k in batch)batch[k].count=0;const big=S.ride&&veh?1.
  const yw=photo?photo.yaw:YAW,cf=photo?Math.cos(photo.el)*1.015:.69,ch=photo?Math.sin(photo.el)*1.015:.745;cam.position.set(look.x+Math.sin(yw)*camD*cf,camD*ch,look.z+Math.cos(yw)*camD*cf);cam.lookAt(look.x,.6,look.z);placeSun();
  cam.updateMatrixWorld();viewVolume.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  updateShadow(dt);day(dt);weatherLight();const ride=S.ride&&veh;shade.position.set(P.x,.105,P.z);shade.scale.setScalar(ride?2.1:1);me.scale.setScalar(ride?1.08:1.36);pose(me,P,dt,false);if(ride){me.position.set(P.x-Math.sin(P.ry)*.15*veh.big,.62*veh.big,P.z-Math.cos(P.ry)*.15*veh.big);me.p.L.rotation.x=me.p.R.rotation.x=-1.4;me.p.A.rotation.x=me.p.B.rotation.x=-1.1}me.tool.visible=!ride;me.tool.scale.setScalar(.88);
- if(ride){const b=1.55*veh.big;stack(S.bag,P.x-Math.sin(P.ry)*b,.68*veh.big,P.z-Math.cos(P.ry)*b,P.ry,0,96,true)}else stack(S.bag,P.x-Math.sin(P.ry)*.65,1+(reducedMotion.matches?0:.16*Math.sin(bagBounce*Math.PI/.17)),P.z-Math.cos(P.ry)*.65,P.ry,P.sp,64);
+ if(airTrip)drawDrone(airTrip.t);
+ const carried=airTrip&&airTrip.t<.46?airTrip.before:S.bag;
+ if(ride){const b=1.55*veh.big;stack(carried,P.x-Math.sin(P.ry)*b,.68*veh.big,P.z-Math.cos(P.ry)*b,P.ry,0,96,true)}else stack(carried,P.x-Math.sin(P.ry)*.65,1+(reducedMotion.matches?0:.16*Math.sin(bagBounce*Math.PI/.17)),P.z-Math.cos(P.ry)*.65,P.ry,P.sp,64);
  for(const w of bosses)if(w.o.visible=Math.abs(w.x-look.x)<30&&Math.abs(w.z-look.z)<34){pose(w.o,w,dt,0);w.o.p.A.rotation.x=-.7}
  for(const w of crew){w.o.visible=!w.away&&Math.abs(w.x-look.x)<30&&Math.abs(w.z-look.z)<(w.src=='*ship'?54:34);if(w.car&&w.car!=veh)w.car.visible=w.o.visible;if(!w.o.visible)continue;if(w.src=='*train'){drawTrain(w,dt);continue}if(w.src=='*boat'){drawBoat(w);continue}if(w.src=='*ship'){drawShip(w);continue}if(w.src=='*tour'){drawTour(w);continue}pose(w.o,w,dt,w.bag.length);if(w.tea)put('tea',w.x+Math.sin(w.ry)*.5-Math.cos(w.ry)*.36,1.02-w.arm[0]*.12-.05,w.z+Math.cos(w.ry)*.5+Math.sin(w.ry)*.36,w.ry,.62);{const m=markets[marketOf[w.id]]?.act;if(m&&m.t>.24&&w.arm)put(m.it,w.x+Math.sin(w.ry)*.6,1.2,w.z+Math.cos(w.ry)*.6,w.ry,.9)}if(w.src=='*bike'){w.o.position.y=.4;w.o.p.A.rotation.x=w.o.p.B.rotation.x=-1.05;stack(w.bag,w.x-Math.sin(w.ry)*.86,1,w.z-Math.cos(w.ry)*.86,w.ry,0,5);continue}if(w.src=='*van'){const b=w.o.big;w.o.p.L.rotation.x=w.o.p.R.rotation.x=-1.4;w.o.p.A.rotation.x=w.o.p.B.rotation.x=-1.1;w.o.position.y=w.sp?Math.abs(Math.sin(time*14+w.no))*.035:0;cargoBed(w,b);if(w.sp>3)for(let i=0;i<2;i++){const f=(time*1.8+i/2+w.no*.3)%1,q=(b?2.7:1.9)+f*1.6;put('dust',w.x-Math.sin(w.ry)*q,.25+f*.5,w.z-Math.cos(w.ry)*q,f*4,(1-f)*.9)}continue}if(w.src=='*load'){w.o.p.A.rotation.x=w.o.p.B.rotation.x=-.9;stack(w.bag,w.x+Math.sin(w.ry)*1.05,.3,w.z+Math.cos(w.ry)*1.05,w.ry,0,24);continue}if(w.src=='*move'){w.o.p.A.rotation.x=w.o.p.B.rotation.x=.5;stack(w.bag,w.x-Math.sin(w.ry)*1.45,.58,w.z-Math.cos(w.ry)*1.45,w.ry,0,40,true);continue}if(w.o.tool)w.o.tool.visible=!w.in;if(w.in){const g=w.car.big;w.o.position.set(w.x-Math.sin(w.ry)*.15*g,.62*g,w.z-Math.cos(w.ry)*.15*g);w.o.p.L.rotation.x=w.o.p.R.rotation.x=-1.4;w.o.p.A.rotation.x=w.o.p.B.rotation.x=-1.1}stack(w.bag,w.x-Math.sin(w.ry)*.45,.72,w.z-Math.cos(w.ry)*.45,w.ry,w.sp,32)}
  drawGuests(dt);groundDetails();
@@ -2059,6 +2151,8 @@ function renderSheet(){
  const sheet=$('sheet');
  if(sheet.dataset.tab!==tab){sheet.dataset.tab=tab;currentSection='';readyOnly=false;sure=0;$('list').scrollTop=0}
  $('filters').hidden=true;
+ $('droneSheet').hidden=tab!=='drone';
+ if(tab==='drone'){$('tabs').hidden=true;set($('heading'),'Drone Sell');return showPickup()}
  const paper=tab in PAPERS,shownTabs=paper?Object.fromEntries(Object.entries(PAPERS).filter(([k])=>k!='report'||S.own.hq)):TABS;set($('heading'),({news:'News',social:'News',people:'People',report:'Company report',map:'Map',sound:'Settings',brand:'Your brand',stock:'Storage',shop:'Shop',goals:'Goals'})[tab]||'Upgrades');const T0=$('tabs');T0.hidden=tab=='sound'||tab=='brand';T0.replaceChildren(...Object.keys(shownTabs).map(k=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',k==tab);b.append(tabIcon(k),shownTabs[k]);if(!paper&&k!=tab&&rowsFor(k).some(can))b.append(document.createElement('i'));b.onclick=()=>{tab=k;sure=0;renderSheet();$('list').scrollTop=0};return b}));
  set($('scash'),fmt(S.cash));if(tab=='map')return drawMap();if(tab=='sound')return drawSound();if(tab=='brand')return drawBrand();if(tab=='news')return news.drawPaper($('list'),pics,save);if(tab=='report')return news.drawReport($('list'),pics,reportData());if(tab=='social')return news.drawSocial($('list'),pics);if(tab=='people')return drawPeople($('list'),teamList(),homesText());$('list').replaceChildren(...filterRows(rowsFor(tab)).map(r=>{if(r.h){const h=document.createElement('h3');h.textContent=r.h;return h}
   const e=document.createElement('div');e.className=can(r)?'row available':'row';const i=new Image;i.src=pics[r.pic].url;i.alt='';const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=r.n;if(r.l!==undefined){const level=document.createElement('small');level.textContent='Lv. '+(r.l+1);b.append(level)}s.textContent=r.d;d.append(b,s);
@@ -2140,6 +2234,7 @@ function centerMap(){
  box.scrollTop=q.offsetTop+(q.offsetHeight-box.clientHeight)/2;
 }
 $('goals').onclick=()=>{tab='goals';openSheet()};
+$('bag').onclick=()=>{if(!airTrip){tab='drone';openSheet()}};
 $('sto').onclick=()=>{tab='stock';openSheet()};
 $('mapb').onclick=()=>{tab='map';openSheet()};
 $('newsb').onclick=()=>{tab='news';openSheet()};
@@ -2163,6 +2258,7 @@ function save(){
 }
 function addPets(){for(const k in PETS)if(S.pets[k]&&!pets.find(p=>p.id==k)){const m=mesh(ANIMAL_ART[k]);m.scale.setScalar(1.15);scene.add(m);pets.push({id:k,m,x:P.x,z:P.z-1,ry:0,w:0})}}
 function rebuild(){
+ airTrip=null;setDroneBusy(false);
  for(const k in wilds)dropWild(wilds[k]);wilds={};works=[];focus=null;homeObj=null;
  disposeModel(world);camp=null;scene.remove(world);world=new T.Group();scene.add(world);boxes={};fields={};stations={};markets={};stores={};giveBack();crew=[];bosses=[];builds={};taleGap=20;guests=[];guestT=4;cleanT=0;roadMesh=null;landEarn={};roadPlan={k:null};roadPart=0;roadSite=null;for(const id in pads)delete pads[id];anims=[];hops={};spinners=[];smokes=[];movers=[];foams.length=0;flyers.length=0;bits.length=0;accents.length=0;bagBounce=0;nearTill=-1;life.reset();chest=null;boost=S.boost||0;unloading=false;
  for(const p of pets){scene.remove(p.m);disposeModel(p.m)}pets=[];
@@ -2381,7 +2477,7 @@ function frame(t){
  // Redrawing replaces the buttons, so never do it under a finger.
  if(refresh&&!pressing){
   refresh=false;
-  if(!$('sheet').hidden&&$('dlg').hidden&&tab!=='map'&&tab!=='sound'&&!(tab in PAPERS))renderSheet();
+  if(!$('sheet').hidden&&$('dlg').hidden&&tab!=='map'&&tab!=='sound'&&tab!=='drone'&&!(tab in PAPERS))renderSheet();
  }
 }
 async function start(){
