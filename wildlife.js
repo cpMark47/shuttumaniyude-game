@@ -67,6 +67,45 @@ WILD_ART.snowflake=[['d',0xffffff,.098,.098,.098]];
 WILD_ART.mote=[['d',0xcbe34f,.24,.05,.13]];
 WILD_ART.spark=[['d',0xfffeed,.14,.03,.58],['d',0xfffffc,.43,.03,.102]];
 WILD_ART.heart=[['d',0xff5e74,.35,.33,.18,-.128,.096,0],['d',0xff5e74,.35,.33,.18,.128,.096,0],['k',0xf24966,.56,.37,.22,0,-.074,0,Math.PI]];
+// Photo subjects use the same model keys as the visible instances.
+const GUIDE_BOOK={
+ robin:['Bluebird','Circling over the pines'],
+ rabbit:['Cottontail','Beside the forest path'],
+ gold1:['Amber butterfly','Over sunny meadows'],
+ blue1:['Sky butterfly','Among the flowers'],
+ koi:['Golden koi','Just off the shoreline'],
+ sprat:['Silver sprat','In shallow water'],
+ gull:['Seagull','Above the coast and snow'],
+ turtle:['Sea turtle','Swimming along the coast'],
+ dolphin:['Dolphin','Leaping offshore'],
+ owl:['Little owl','After dark in the woods']
+};
+WILD_ART.rabbit=[
+ ['s',0xffefdc,.68,.66,.93,0,.37,0],['s',0xfffbef,.61,.6,.58,0,.72,.34],
+ ['s',0xffffff,.32,.32,.32,0,.4,-.46],['d',0xde827f,.127,.11,.098,0,.69,.62],
+ ...[-1,1].flatMap(s=>[
+  ['s',0xfff8df,.21,.71,.17,s*.15,1.13,.29,-.2,0,-s*.19],
+  ['s',0xf6ad9b,.113,.49,.09,s*.16,1.17,.36,-.2,0,-s*.19],
+  ['s',0x322235,.082,.115,.09,s*.139,.77,.589],
+  ['s',0xfff7db,.28,.23,.43,s*.245,.15,-.11]
+ ])];
+WILD_ART.owl=[
+ ['s',0x96563d,.9,1.03,.77,0,.62,0],['s',0xffdd9d,.62,.68,.37,0,.53,.22],
+ ['s',0x613f46,1,.72,.86,0,1,0],['k',0xffa43d,.25,.32,.26,0,.94,.42,H],
+ ...[-1,1].flatMap(s=>[
+  ['k',0x774732,.28,.41,.25,s*.29,1.29,0,0,0,-s*.28],
+  ['s',0xfff5d9,.43,.43,.29,s*.2,1,.313],
+  ['s',0xffbd3b,.31,.31,.13,s*.193,1,.45],
+  ['s',0x352537,.18,.21,.1,s*.193,1,.49],
+  ['d',0xffffff,.062,.068,.04,s*.193-.039,1.05,.54]
+ ])];
+WILD_ART.turtle=[
+ ['s',0x294e4b,1.12,.47,1.39],['s',0x599454,.93,.51,1.22,0,.071],
+ ['d',0xb9ce5d,.62,.28,.63,0,.21,0],['s',0x68b897,.44,.39,.59,0,.02,.77],
+ ...[-1,1].flatMap(s=>[
+  ['s',0x387f71,.79,.11,.29,s*.54,0,.39,0,s*.48],['d',0x52a189,.5,.13,.27,s*.44,0,-.52,0,s*.8],
+  ['s',0x1b3a41,.076,.09,.08,s*.155,.12,.92]
+ ])];
 function wildlife(put,pc,plotAt,look,sound){
  const coasts=[],plots=[];
  const woodland=['home','deep','oak','orchard','jungle','honey','citrus','cocoaland','coffeeland','mapleland','birchland'];
@@ -101,6 +140,14 @@ function wildlife(put,pc,plotAt,look,sound){
  }
  function garden(p,t,night){
   const {x,z,id,green,seed,sea,woods}=p;
+  if(woods){
+   const a=t*.48+seed,step=Math.max(0,sin(t*6+seed))**2;
+   if(night){
+    put('owl',x+4.4,.08,z-3.1,.6*sin(a*2),1.1,0,.095*sin(t*2));
+   }else{
+    put('rabbit',x+4+sin(a)*1.5,.08+step*.32,z-2.8+.65*cos(a),Math.atan2(1.5*cos(a),-.65*sin(a)),.91,.16*sin(t*6));
+   }
+  }
   if(id==='snow'||green){
    const snow=id==='snow',amount=snow?52:night?23:woods?12:6;
    for(let i=0;i<amount;i++){
@@ -131,6 +178,10 @@ function wildlife(put,pc,plotAt,look,sound){
 
  function coast(c,t,night){
   const {x,z,a,b,seed,sea,snow}=c,u=-b,v=a;
+  if(sea&&!snow){
+   const h=t*.27+seed,f=sin(h)*5.6,d=1.5+cos(h)*1.85;
+   put('turtle',x+u*f+a*d,-1.25+.07*sin(t*2),z+v*f+b*d,Math.atan2(u*cos(h)*5.6-a*sin(h)*1.85,v*cos(h)*5.6-b*sin(h)*1.85),1.3,.06*sin(t*3),.08*sin(t*4));
+  }
   for(let i=0;i<8;i++){
    const along=sin(i*13.12+seed)*8,d=1+2.51*cos(i*2.8+seed);
    const size=Math.max(0,sin(i*3.7+seed+t*1.79))**6;
@@ -174,8 +225,8 @@ function wildlife(put,pc,plotAt,look,sound){
    }
   }
  }
- function draw(time){
-  const day=(time%300)/300,night=day>.715&&day<.937;
+ function draw(time,day=(time%300)/300){
+  const night=day>.715&&day<.937;
   for(const p of plots)if(Math.abs(p.x-look.x)<33&&Math.abs(p.z-look.z)<40)garden(p,time,night);
   for(const c of coasts)if(Math.abs(c.x-look.x)<29&&Math.abs(c.z-look.z)<32)coast(c,time,night);
  }

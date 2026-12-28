@@ -25,15 +25,15 @@ function skyline(clock,put,look,changed){
  const priceMul=it=>inSeason(it)?SEASON_PRICE:1;
  // Drops belong to the land, not to the screen: they stay in place when the player walks.
  const wrap=(v,c,w)=>c+((v-c)%w+w*1.5)%w-w/2;
- function draw(t){
-  const drops=Math.round(state.rain*210),flakes=Math.round(state.snow*120);
+ function draw(t,view=state){
+  const drops=Math.round(view.rain*210),flakes=Math.round(view.snow*120);
   for(let i=0;i<drops;i++){
    const x=wrap(hash(i)*46,look.x,46),z=wrap(hash(i+500)*50,look.z,50),k=(t*(1.5+hash(i+90)*.4)+hash(i+7))%1;
    put('drop',x-k*1.1,15*(1-k),z,0,1,0,-.09);
    if(i<34)put('ripple',wrap(hash(i+40)*40,look.x,40),.12,wrap(hash(i+60)*44,look.z,44),0,.08+.3*((t*1.4+hash(i))%1));
   }
   // Snow, and a few petals or leaves on every spring and autumn day.
-  const bit=season().bit,n=state.snow>0?flakes:0,drift=(k,count,seed,speed)=>{for(let i=0;i<count;i++){
+  const bit=season().bit,n=view.snow>0?flakes:0,drift=(k,count,seed,speed)=>{for(let i=0;i<count;i++){
    const f=(t*speed*(.7+hash(i+seed)*.6)+hash(i+seed+3))%1,sway=Math.sin(t*1.1+i*2)*.7;
    put(k,wrap(hash(i+seed+11)*46+sway,look.x,46),13*(1-f)+.1,wrap(hash(i+seed+23)*50,look.z,50),t+i,k==='snowflake'?1.5:1,t*.9+i,i)}};
   if(n)drift('snowflake',n,200,.1);

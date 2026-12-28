@@ -48,12 +48,14 @@ function animateShopper(b){
   b.model.add(skin);
  }
  const stride=b.stride||0,holds=!!b.item;
- if(b.lastStride===stride&&holds===b.holds)return;
+ const wave=holds&&b.age>.35&&b.age<.97?Math.sin(Math.PI*(b.age-.35)/.62):0;
+ if(b.lastStride===stride&&holds===b.holds&&wave===b.wave)return;
+ b.wave=wave;
  b.lastStride=stride;b.holds=holds;
  for(const name of ['position','normal']){
   const source=shape.attributes[name].array,attr=b.skin.geometry.attributes[name],target=attr.array;
   for(let i=0;i<4;i++){
-   const angle=i===0?stride:i===1?-stride:holds?-1.1:i===2?-stride:stride;
+   const angle=i===0?stride:i===1?-stride:holds?(i===3?-1.1-wave*(1.45+.25*Math.sin(24*b.age)):-1.1):i===2?-stride:stride;
    const a=Math.cos(angle),s=Math.sin(angle),joint=joints[i],pivot=name==='position'?joint.y:0;
    for(let v=joint.start;v<joint.end;v+=3){
     const y=source[v+1]-pivot,z=source[v+2];
@@ -82,7 +84,7 @@ function customerLine(parent,side,home) {
   b.model.position.set(x+(ready?0:side*.5),0,ready?z:5.4);
   b.scale=ready?1:.01;
   b.model.scale.setScalar(b.scale*b.size);
-  b.item=null;line.push(b);
+  b.model.rotation.x=0;b.item=null;line.push(b);
  }
  for(let i=0;i<count;i++)join(true);
  function buy(item,n=1){
@@ -127,6 +129,7 @@ function customerLine(parent,side,home) {
    const lift=Math.min(1,Math.max(0,b.age-.075)/.32);
    pos.y+=4*lift*(1-lift)*.28;
    b.model.scale.y*=1+.085*Math.sin(lift*2*Math.PI);
+   b.model.rotation.x=.16*Math.sin(lift*Math.PI);
   }
  }
  function draw(){

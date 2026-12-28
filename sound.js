@@ -1,10 +1,12 @@
 // Short Foley clips, resonant taps and synthesized ambience. Prepare the
 // buffers once, then vary timing, level and pitch while the player moves.
 function valleySound(){
- let ac,master,clips,enabled=true,rainGain;
+ let ac,master,clips,enabled=true,rainGain,seaGain;
+ let mood='custom',rainMix=-1,seaMix=-1;
+ function preset(name){mood=name;rainMix=seaMix=-1}
  const rate=24000,pan=[];
- function buffer(length){
-  return ac?ac.createBuffer(1,length,rate):new AudioBuffer({numberOfChannels:1,length,sampleRate:rate});
+ function buffer(length,sampleRate=rate){
+  return ac?ac.createBuffer(1,length,sampleRate):new AudioBuffer({numberOfChannels:1,length,sampleRate});
  }
  // Three groups with their own volume.
  const vol={music:.4,nature:.8,work:.8},bus={};
@@ -22,9 +24,9 @@ function valleySound(){
  }
  // The bundled effects are already cut, de-clicked and mixed. Decode once
  // while the title is up, keeping the first gesture free of synthesis.
- function foley(){
-  for(const name in valleyFoley){
-   const bytes=atob(valleyFoley[name]),b=buffer(bytes.length/2),a=b.getChannelData(0);
+ function foley(bank,sr){
+  for(const name in bank){
+   const bytes=atob(bank[name]),b=buffer(bytes.length/2,sr),a=b.getChannelData(0);
    for(let i=0;i<a.length;i++){
     const v=bytes.charCodeAt(i*2)|(bytes.charCodeAt(i*2+1)<<8);
     a[i]=(v<<16>>16)/32768;
@@ -105,17 +107,22 @@ function valleySound(){
    nextNote+=.66;beat++;
   }
  }
- let wetNow=0;
+ let woodTake=0;
  function outdoors(t,shore,night,rain=0){
   if(!enabled||!ac||!breeze||ac.state!=='running')return;
   music();
-  if(Math.abs(wetNow-rain)>.02||rain!==wetNow&&(rain===0||rain===1)){wetNow=rain;rainGain.gain.setTargetAtTime(rain*.42,ac.currentTime,.5)}
+  const wet=mood==='rain'?Math.max(.72,rain):rain;
+  const waves=mood==='ocean'?1:shore?.78:0;
+  if(Math.abs(wet-rainMix)>.02||wet!==rainMix&&(wet===0||wet===1)){
+   rainMix=wet;rainGain.gain.setTargetAtTime(wet*.34,ac.currentTime,.55);
+  }
+  if(seaMix!==waves){seaMix=waves;seaGain.gain.setTargetAtTime(waves*.115,ac.currentTime,.65)}
   if(coast!==shore){
    coast=shore;breeze.gain.setTargetAtTime(shore?.115:.067,ac.currentTime,.65);
   }
   if(t<nextCall&&nextCall-t<18)return;
   nextCall=t+7+Math.random()*7;
-  if(night||rain>.3)return;
+  if(night||wet>.3||mood==='sleep')return;
   const pitch=(shore?.79:1)+Math.random()*.22;
   play(clips.call,.37,pitch,0,bus.nature);
   play(clips.call,.26,pitch*1.12,.27,bus.nature);
@@ -139,6 +146,8 @@ function valleySound(){
   const src=ac.createBufferSource();src.buffer=clips.wind;src.loop=true;
   breeze=ac.createGain();breeze.gain.value=.067;
   src.connect(breeze);breeze.connect(bus.nature);src.start();
+  const waves=ac.createBufferSource();waves.buffer=clips.shore;waves.loop=true;
+  seaGain=ac.createGain();seaGain.gain.value=0;waves.connect(seaGain);seaGain.connect(bus.nature);waves.start();
   const pour=ac.createBufferSource();pour.buffer=clips.rain;pour.loop=true;pour.loopEnd=2.8;
   rainGain=ac.createGain();rainGain.gain.value=0;pour.connect(rainGain);rainGain.connect(bus.nature);pour.start();
  }
@@ -150,7 +159,7 @@ function valleySound(){
    note:bell(523),pick:pop(940),
    // A mallet on timber: short, dry and warm, so a run of taps stays pleasant.
    tap:sample(.16,t=>.34*Math.sin(tau*(392+90*Math.exp(-t*90))*t)*Math.exp(-t*44)+.2*Math.sin(tau*171*t)*Math.exp(-t*30)+.05*(Math.random()*2-1)*Math.exp(-t*190))};
-  try{foley();ambience()}catch(e){clips=null;throw e}
+  try{foley(valleyFoley,rate);foley(fieldSounds,16000);ambience()}catch(e){clips=null;throw e}
  }
  function wake(){
   try{
@@ -180,41 +189,56 @@ function valleySound(){
   if(!enabled||!ac||!clips||ac.state!=='running')return;
   if(vol.work===0&&k!=='splash'&&k!=='ember'&&k!=='firework')return;
   const t=ac.currentTime,elapsed=t-(last[k]??-5);
-  if(elapsed<(k==='wood'?.043:k==='catch'?.063:k==='till'?.115:k==='no'?1:.055))return;
+  if(elapsed<(k==='wood'?.048:k==='catch'?.074:k==='till'?.115:k==='pay'?.115:k==='no'?1:.062))return;
   last[k]=t;
   chain[k]=elapsed<.65?(chain[k]+1)%scale.length:0;
   const pitch=scale[chain[k]],jitter=.96+Math.random()*.08;
   const lane=pan[side<-.25?0:side>.25?2:1];
   switch(k){
-   case 'firework':play(clips.firework,.34,jitter,0,bus.nature);break;
+   case 'firework':if(mood==='sleep')return;play(clips.firework,.34,jitter,0,bus.nature);break;
    case 'ember':play(clips.ember,.1+Math.random()*.16,.6+Math.random()*.9,0,bus.nature);break;
    case 'horn':if(elapsed>1)play(clips.horn,.42,.99,0);break;
    case 'shutter':play(clips.shutter,.5,1,0);break;
    case 'whistle':if(elapsed>1){play(clips.whistle,.3,.99,0);play(clips.whistle,.36,.99,.55)}break;
    case 'splash':if(elapsed>1)play(clips.splash,.41,jitter,0,bus.nature);break;
    case 'wood':
-    play(clips['pine'+chain[k]%3],elapsed<.10?.58:.82,jitter,0,lane);
+    // Move through takes even on widely spaced trees. A quiet rustle trails the split.
+    woodTake=(woodTake+1+(Math.random()<.21?1:0))%3;
+    play(clips['pine'+woodTake],elapsed<.13?.41:.6,jitter*.92,0,lane);
+    if(elapsed>.16)play(clips.brush,.152,.89+jitter*.17,.04,lane);
+    else play(clips.snap,.14,.81*jitter,.018,lane);
     break;
-   case 'catch':play(clips.catch,.36,jitter*(1+.035*chain[k]),0,lane);break;
+   case 'catch':play(clips.catch,.31,jitter*(.93+.028*chain[k]),0,lane);break;
+   case 'fruit':play(clips[chain[k]%2?'dew':'juice'],.47,jitter*(1+.04*chain[k]),0,lane);play(clips.rustle,.115,1.3,.04,lane);break;
+   case 'leaf':play(clips.pluck,.42,jitter,0,lane);play(clips.brush,.22,jitter*1.32,.015,lane);break;
+   case 'stone':case 'gem':
+    play(clips.stone,.62,jitter*(k==='gem'?1.22:.76),0,lane);play(clips.clink,.28,jitter,.045,lane);
+    if(k==='gem')play(clips.note,.31,jitter*1.82,.025,lane);break;
+   case 'sand':play(clips.rustle,.3,jitter*.74,0,lane);break;
+   case 'step':case 'stepSand':case 'stepSnow':case 'stepBoard':
+    play(k==='stepBoard'?clips.tap:k==='stepSnow'?clips.brush:k==='stepSand'?clips.rustle:clips.wrap,
+     k==='stepBoard'?.14:.105,jitter*(k==='stepBoard'?.59:k==='stepSnow'?1.25:.81),0,lane);break;
+   case 'bloom':play(clips.brush,.17,.91);play(clips.dew,.27,.83,.035);play(clips.juice,.24,1.18,.16);break;
+   case 'rod':play(clips.rustle,.16,1.32);play(clips.splash,.35,jitter,.09,bus.nature);play(clips.bubble,.29,.91,.24);break;
    case 'air':play(clips.air,.56,jitter,0,pan[2]);break;
    case 'bundle':play(clips.bundle,.79,jitter,0,lane);break;
-   case 'till':play(clips['till'+(chain[k]%2)],.85*level,jitter,0,lane);break;
+   case 'till':play(clips.wrap,.27*level,.87*jitter,0,lane);play(clips['till'+(chain[k]%2)],.66*level,jitter,.034,lane);break;
    case 'pick':play(clips.pick,.38,pitch*.89);break;
    case 'drop':play(clips.thud,.75,jitter);play(clips.pop,.25,jitter,.035);break;
    case 'coin':case 'payout':{
     // Cap the rise and soften fast runs. A sale has already sounded the till.
     const step=chain[k]%5;
-    play(clips['coin'+(step%2)],(k==='payout'?.51:elapsed<.11?.66:.92),[1,1,1.2599,1.335,1.4983][step]*jitter,0,lane);
+    play(clips['coin'+(step%2)],(k==='payout'?.43:elapsed<.12?.56:.82),[1,1,1.2599,1.335,1.4983][step]*jitter,0,lane);
     break;
    }
-   case 'hammer':play(clips.tap,.62,[1,1.06,.94,1.12][chain[k]%4]*jitter);break;
+   case 'hammer':play(clips.tap,.48,[1,1.06,.94,1.12][chain[k]%4]*jitter);break;
    case 'reveal':[1,1.26,1.5,1.89,2.52].forEach((p,i)=>play(clips.note,.62,p,i*.085));play(clips.splash,.2,.55);break;
-   case 'pay':play(clips.pop,.49,jitter*1.21);break;
+   case 'pay':play(chain[k]%2?clips.tap:clips.catch,.31,jitter*(.77+.036*chain[k]));break;
    case 'no':play(clips.thud,.44,.67);break;
    case 'build':case 'up':
     (k==='build'?[1,1.26,1.5,2]:[1.26,1.68]).forEach((p,i)=>play(clips.note,.89,p,i*.065));
     break;
   }
  }
- return {prepare,wake,setEnabled,setVolume,pause,sfx,outdoors};
+ return {prepare,wake,setEnabled,setVolume,pause,sfx,outdoors,preset};
 }

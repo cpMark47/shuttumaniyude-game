@@ -415,6 +415,80 @@ h1 em{display:block;font-style:normal;font-size:1.18em;color:#ffdd59}
 }
 
 /* Field guide pages */
+#findTools,.pref{display:flex;align-items:center;gap:8px;color:#1e4742}
+#findTools{padding:9px 13px 0;flex:none}
+#findUpgrade,#priority,.pref select{padding:6px 9px;border:1px solid #c6bc90;border-radius:11px;font:600 16px/1.1 Baloo,sans-serif;background:#fffdf1;color:#184c45;min-height:39px}
+#findUpgrade{flex:1;width:44%;user-select:text;-webkit-user-select:text}
+#priority{max-width:49%}
+#sheet .pinnable{position:relative}
+#sheet .pinnable .pin{position:absolute;left:1px;bottom:0;background:none;height:38px;width:38px;min-width:38px;min-height:38px;padding:5px;border-radius:50%;color:#327466;box-shadow:none;border:0;text-shadow:none;font:700 20px/1 sans-serif;display:grid;place-items:center}
+#sheet .pinnable .pin:before{content:"";position:absolute;inset:6px;background:#fffbef;border:1.5px solid #659b84;border-radius:50%;z-index:-1}
+#sheet .pinnable .pin{isolation:isolate}
+#sheet .pinnable .pin[aria-pressed=true]{color:#a85112}
+#sheet .pinnable .pin[aria-pressed=true]:before{background:#ffe592;border-color:#c78528}
+.pref{justify-content:space-between;background:#fffbed;box-shadow:0 2px #dac496;border-radius:15px;padding:10px 12px;margin:8px 0 0;font-size:17px;font-weight:800}
+.pref select{width:55%;max-width:205px;background:#e2f4e8;border:1px solid #89bfad;color:#185954}
+.prefs .pref{margin-top:5px}
+/* Valley menu and island visits */
+#valley{right:calc(var(--r) + var(--g));top:calc(var(--t) + var(--g) + 63px);height:53px;width:53px;gap:0;flex-direction:column;color:#155848;border-radius:18px;line-height:1;font-size:13px;padding:2px 0}
+#valley svg{width:28px;height:28px;stroke:none}
+@media(max-width:800px){#valley{top:calc(var(--t) + var(--g) + 54px);width:48px;height:49px}}
+#sheet[data-tab=valley] header .money{display:none}
+#sheet[data-tab=valley]>div{width:min(100%,490px)}
+#sheet[data-tab=valley] #list{padding:7px 12px 16px}
+.valleyCard{background:linear-gradient(120deg,#fffdf4,#fff8e5);display:flex;width:100%;align-items:center;gap:11px;padding:10px 12px;border-radius:18px;box-shadow:0 2px #d4c195;border:1px solid #ebddb7;margin:7px 0;text-align:left}
+.valleyCard img{flex:none;width:60px;height:60px;padding:3px;background:#d6f2da;border-radius:45% 55% 54% 46%;object-fit:contain}
+.valleyCard:nth-of-type(2n) img{background:#ffedba}
+.valleyCard:nth-of-type(3n) img{background:#d2edf6}
+.valleyCard span{flex:1;line-height:1.12}
+.valleyCard b{display:block;color:#124f4a;font-size:19px}
+.valleyCard small,.guideCards small{display:block;font-size:14px;margin-top:3px;color:#547064}
+.valleyCard i{font:800 31px/1 Baloo;color:#448576}
+.valleyBack,#transfer button,#visit button{background:#216c5e;color:#fffbed;border-radius:14px;min-height:44px;padding:5px 14px;font-weight:800;box-shadow:0 3px #143f40}
+.valleyBack{background:transparent;box-shadow:none;color:#246258;padding-left:4px;font-size:17px}
+.valleyNote,#transfer p{color:#4a675d;margin:5px 3px 12px;line-height:1.23}
+.guideCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.guideCards>div{border-radius:18px;background:#fff9e9;padding:6px 6px 12px;text-align:center;box-shadow:0 2px #dfcfa4}
+.guideCards img{display:block;width:78px;height:78px;margin:auto;filter:grayscale(.88);opacity:.64}
+.guideCards .seen{background:#e3f6d8;box-shadow:0 2px #98ba80;color:#17674c}
+.guideCards .seen img{opacity:1;filter:none}
+#transfer textarea{font:500 16px/1.15 monospace;border:1px solid #a8b69a;border-radius:12px;padding:10px;display:block;background:#fffcf3;color:#286253;width:100%;height:69px;touch-action:manipulation;resize:none;overflow-wrap:anywhere;user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default!important}
+#transfer>div{display:flex;gap:10px;margin-block:9px 15px}
+#transfer button{flex:1;padding-inline:6px}
+#transfer p[role=status]{color:#a04823}
+#transfer h3:first-child{margin-top:4px}
+.visiting #interface,.visiting #ban,.visiting #ticker,.visiting .fl{display:none!important}
+#visit{position:fixed;inset:0;pointer-events:none;z-index:3;text-align:center;padding:calc(13px + var(--t)) calc(11px + var(--r)) calc(16px + var(--b)) calc(11px + var(--l))}
+#visit>div{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#visit b,#visit p{background:#154948e8;border:1px solid #eaffec77;color:#fff6cc;text-shadow:0 1px #113231;padding:8px 13px;border-radius:18px;box-shadow:0 2px #123937;font-size:18px;line-height:1.06}
+#visit button,#palette{pointer-events:auto}
+#visit button{background:#fff6d5;color:#134c49;border:2px solid #184947}
+#visit p{display:inline-block;margin:12px auto;font-size:15px}
+#palette{max-width:min(640px,calc(100% - 18px - var(--l) - var(--r)));position:absolute;bottom:calc(14px + var(--b));left:calc(9px + var(--l));right:calc(9px + var(--r));margin:auto;padding:8px 8px 11px;overflow-x:auto;overscroll-behavior-x:contain;background:#123d3bed;border-radius:21px;display:flex;gap:6px;scrollbar-width:thin;touch-action:pan-x}
+#visit #palette button{display:flex;flex:none;width:76px;height:82px;flex-direction:column;align-items:center;justify-content:space-evenly;line-height:1;font-size:14px;padding:3px;box-shadow:0 2px #062923}
+#visit #palette img{width:50px;height:50px;object-fit:contain}
+#visit #palette button[aria-pressed=true]{background:#ffdc7a;border-color:white;box-shadow:0 0 0 2px #ffb423}
+@media(max-height:580px),(max-width:355px){
+ .valleyCard{gap:6px;padding:8px}.valleyCard img{width:46px;height:46px}.valleyCard b{font-size:17px}
+ #visit b{font-size:16px;padding-inline:7px}
+ #visit button{padding-inline:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #visit #palette button{height:63px;width:67px;font-size:12px}
+ #visit #palette img{width:37px;height:37px}
+ #palette{bottom:calc(6px + var(--b));max-width:min(36vw,204px);flex-wrap:wrap;overflow-y:auto;max-height:calc(100% - 81px - var(--t) - var(--b));margin:0 0 0 auto;touch-action:pan-y;left:auto;justify-content:center;width:160px}
+ #visit p{font-size:13px;max-width:140px;position:absolute;left:calc(9px + var(--l));top:calc(55px + var(--t))}
+}
+.minimal #ticker,.minimal #goal,.minimal #target,.minimal .badge,.minimal #unread{display:none!important}
+@media(max-height:420px){
+ #findTools{padding:4px 8px 0}
+ #findUpgrade,#priority{min-height:32px;padding-block:3px}
+}
+@media(max-width:380px){
+ #findTools{padding:7px 8px 0;gap:5px}
+ .pref{font-size:15px;padding:8px}
+ .pref select{padding:6px 3px;font-size:15px}
+}
 #sheet>div,#dlg>div{background:linear-gradient(130deg,#fff6dd,#f6e5bf);border:3px solid #173e40;box-shadow:0 5px #102e31,0 16px 38px #0f2c3050;max-height:min(100%,850px)}
 #sheet header{background:#195451 url(treeline.svg) center bottom/100% 100% no-repeat;box-shadow:inset 0 2px 0 #ffffff40;flex:none}
 header h2{color:#fff9e6;text-shadow:0 2px 0 #123938;letter-spacing:-.02em}
@@ -560,6 +634,14 @@ header .money{background:#143e3ded;color:#ffe599;box-shadow:inset 0 1px 3px #051
 #shot nav button{min-height:50px;min-width:100px;padding:0 20px;font-size:18px;justify-content:center}
 #shot .alt{--top:#55dafa;--base:#2698e8;--bottom:#2167bf;--edge:#204472}
 #shot .back{--top:#c99a72;--base:#9a6a46;--bottom:#74492d;--edge:#40260f}
+#shot{padding:calc(12px + var(--t)) calc(12px + var(--r)) calc(16px + var(--b)) calc(12px + var(--l));overflow-y:auto}
+#shot>div{gap:10px}
+#shot img{max-height:max(104px,calc(100vh - 168px - var(--t) - var(--b)));max-width:min(90vw,900px)}
+@media(max-width:380px),(max-height:480px){
+ #shot nav{gap:7px;flex-wrap:nowrap}
+ #shot nav button{min-width:clamp(68px,24vw,90px);padding:0 7px;min-height:46px;font-size:16px}
+ #shot p{font-size:14px}
+}
 /* The last front page, and the report of the headquarters. */
 .paper.final{border:5px double #b8860b;background:linear-gradient(#fff3c4,#fffbe9 40%)}
 .paper.final .mast{color:#8a5a00}
