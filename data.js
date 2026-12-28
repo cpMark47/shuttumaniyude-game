@@ -257,7 +257,7 @@ const STORES={
  st9:{n:'Goods shed',plot:'solarland',at:BL,base:400,only:RAILGOODS},
  st10:{n:'Port warehouse',plot:'cargoland',at:BL,base:500,only:SHIPGOODS}
 };
-// Building materials. Someone has to carry them to the site. Land itself is bought with money only.
+// Building pads draw from the bag and storage. Land itself is bought with money only.
 const NEEDS={
  sawmill:{log:10},pshop:{plank:12},st1:{log:10,plank:10},v1:{plank:15},
  coop:{plank:20,log:20},st2:{plank:30,log:30},duck:{plank:30,log:30},coop2:{plank:40,log:20},cow:{plank:45,log:25},cabin:{log:60,plank:40},st3:{plank:60,log:60},

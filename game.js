@@ -397,6 +397,34 @@ const hasMats=m=>{for(const i in m)if(stockOf(i)+bagN(i)<m[i])return false;retur
 function payMats(m){for(const i in m)for(let n=m[i];n--;)if(!takeStock(i)){const b=S.bag.lastIndexOf(i);if(b<0)break;S.bag.splice(b,1)}}
 
 // ---------- Build pads ----------
+// Credit the site immediately. The short delivery animation never owns inventory.
+function supplySite(p,needs){
+ let moved=false,stored=0;
+ for(const it in needs){
+  let left=needs[it],source;
+  // Use the load the player brought first, then draw the balance from any stores.
+  for(let i=S.bag.length-1;i>=0&&left;i--)if(S.bag[i]===it){S.bag.splice(i,1);left--}
+  for(const k in stores){
+   if(!left)break;
+   const o=stores[k],stock=o.s.it,n=Math.min(left,stock[it]||0);
+   if(!n)continue;
+   stock[it]-=n;if(!stock[it])delete stock[it];
+   stored+=n;left-=n;source=o;
+  }
+  const count=needs[it]-left;if(!count)continue;
+  const given=S.given[p.id]||(S.given[p.id]={});
+  given[it]=(given[it]||0)+count;
+  moved=true;
+  // Keep deliveries visible even from distant warehouses. Bound the effect on big sites.
+  const dx=source?source.cx-p.x:P.x-p.x,dz=source?source.cz-p.z:P.z-p.z;
+  const scale=Math.min(1,5/(hyp(dx,dz)||1));
+  for(let j=0;j<Math.min(4,count);j++)
+   fly(it,p.x+dx*scale+rnd(-.45,.45),1.4+j*.22,p.z+dz*scale,()=>[p.x,.1,p.z],null,.23+j*.05,'serve',rnd(-.7,.7));
+ }
+ if(stored)floater(stored+' from storage',P.x,2.7,P.z);
+ if(moved){wantT=-1;sugT=0;needT=1;sfx('bundle')}
+ return moved;
+}
 function padFace(p){const c=p.c.getContext('2d'),w=256,h=256,left=p.cost-(S.paid[p.id]||0),k=1-left/p.cost;c.clearRect(0,0,w,h);const K=kind(p.id),col={land:'#24875a',station:'#256eb0',market:'#cb4e39',crew:'#c76a21',shop:'#c14448',store:'#8a5cc4',veh:'#d8402f',build:'#b0702a',sail:'#5b3fb0'}[K];
  rr(c,w,h,col,'#fff9df',9);c.save();roundBox(c,14,14,w-28,h-28,24);c.clip();c.fillStyle='#ffffff66';c.fillRect(0,h-h*k,w,h*k);c.restore();
  {const z=NEEDS[p.id]&&Object.keys(needLeft(p.id)).length?84:120;c.drawImage(pics[picOf(p.id)],128-z/2,18,z,z)}c.fillStyle='#fff';c.textAlign='center';c.strokeStyle='#0006';c.lineWidth=6;c.lineJoin='round';
@@ -942,17 +970,18 @@ function suggest(){
  const own=g.at?s.drop||s.put||s.icon=='plank':S.guide!=3||s.pad;
  return own?{...s,t:g.t,hint:g.h,step:S.guide+1}:{...s,step:S.guide+1};
 }
-// Carry materials from a storage to a site once a good load is ready.
-function haulFor(q){
- const n=needLeft(q.p.id),k=Object.keys(n),c=cap(),name=padName(q.p.id);
- const pad={x:q.p.x,z:q.p.z,t:k.length?'Bring the materials to the site: '+name:'Stand on the pad: '+name,pad:1,id:q.p.id};
- const held=k.reduce((a,i)=>a+Math.min(n[i],bagN(i)),0),left=k.reduce((a,i)=>a+n[i],0)-held;
- if(!left||held&&S.bag.length>=c||held&&near(P.x,P.z,q.p.x,q.p.z,1.85,1.85))return pad;
- let s=null,stock=0;for(const j in stores){const o=stores[j],m=k.reduce((a,i)=>a+Math.min(Math.max(0,n[i]-bagN(i)),o.s.it[i]||0),0);stock+=m;if(m&&(!s||m>s.m))s={o,m}}
- if(s&&S.bag.length<c&&(stock>=left||held+stock>=c*.7))return{x:s.o.tx,z:s.o.z,take:1,icon:'store',t:'Take materials for '+name,hint:'Stand still on the orange mat'};
- return held&&held>=c*.7?pad:null}
+// Go straight to a ready site. A full load can also make a partial delivery.
+function buildTarget(p){
+ const n=needLeft(p.id);
+ if(!hasMats(n)){
+  const held=Object.keys(n).reduce((a,i)=>a+Math.min(n[i],bagN(i)),0);
+  const usefulLoad=held>=cap()*.7||S.bag.length>=cap()||near(P.x,P.z,p.x,p.z,1.85,1.85);
+  if(!held||!usefulLoad)return null;
+ }
+ return{x:p.x,z:p.z,t:'Stand on the pad: '+padName(p.id),pad:1,id:p.id};
+}
 function nextStep(){const L=padsByPrice(),c=cap();
- for(const q of L){if(q.l>S.cash+.000001)break;const h=haulFor(q);if(h)return h}
+ for(const q of L){if(q.l>S.cash+.000001)break;const h=buildTarget(q.p);if(h)return h}
  let get=null;for(const q of L.slice(0,3)){if(q.l>S.cash*1.3||get)break;const n=needLeft(q.p.id);for(const i in n)if(have(i)<n[i]&&(get=chase(i,n[i]-have(i),padName(q.p.id),0)))break}
  if(get?.put)return get;
  for(const k in markets){const m=markets[k];if(!m.d.bikes&&m.goods.length&&!hasKeeper(m)&&(atShop(m)||!S.bag.length&&onCounter(m)>=15&&plotDist(plotAt(P.x,P.z)||'home',m.d.plot)<2))return{x:m.x,z:m.z,drop:1,icon:'coin',t:'Serve your customers',hint:'Stay on the green mat until they have paid'}}
@@ -1023,8 +1052,12 @@ function step(dt){time+=dt;bagBounce=Math.max(0,bagBounce-dt);if(boost>0)boost-=
   if(!did&&S.bag.length<C)for(const k in S.ground){if(!fields[k])continue;const q=nearPile(k,P.x,P.z);if(q&&q.d<1.5+R2&&lift(k,q.i)){const it=fields[k].d.item;S.bag.push(it);fly(it,q.x,.4,q.z,()=>[P.x,1.2,P.z]);sfx('pick');break}}}
  // paying for pads: stand still on one. Money and goods go in together
  if(dwell>.22)for(const id in pads){const p=pads[id];if(near(P.x,P.z,p.x,p.z,1.85,1.85)){const left=p.cost-(S.paid[id]||0),a=Math.min(S.cash,left,Math.max(p.cost*dt/1.1,1));let moved=a>.001;if(moved){S.cash-=a;S.spent+=a;S.paid[id]=(S.paid[id]||0)+a}
-  padT-=dt;if(padT<=0){padT=.05;const n=needLeft(id);for(const it in n){for(let q=Math.max(1,Math.ceil(NEEDS[id][it]/40));q--&&(S.given[id]?.[it]||0)<NEEDS[id][it];){const b=S.bag.lastIndexOf(it),o=b>=0;if(!o)break;S.bag.splice(b,1);(S.given[id]=S.given[id]||{})[it]=(S.given[id][it]||0)+1;moved=true;if(!q)fly(it,P.x+rnd(-.4,.4),1.4,P.z,()=>[p.x,.1,p.z],null,.28)}}
-   if(a>.001)fly('cash',P.x,1.4,P.z,()=>[p.x,.1,p.z],null,.25);if(moved){sfx('pay');padFace(p)}}
+  padT-=dt;if(padT<=0){
+   padT=.05;
+   const supplied=supplySite(p,needLeft(id));
+   if(moved){fly('cash',P.x,1.4,P.z,()=>[p.x,.1,p.z],null,.25);sfx('pay')}
+   if(moved||supplied)padFace(p);
+  }
   const n=needLeft(id),k=Object.keys(n);if(p.cost-(S.paid[id]||0)<.01&&!k.length)acquire(id);else if(!moved&&k.length&&(needT-=dt)<=0){needT=2;floater('Needs '+k.map(i=>n[i]+' '+many(i,n[i])).join(', '),P.x,2.7,P.z,1);sfx('no')}break}}
  // the orange mat hands out materials for the next building site
  if(dwell>.1)for(const k in stores){const o=stores[k];if(near(P.x,P.z,o.tx,o.z,2.3+(S.ride?.9:.2),1.1+(S.ride?.6:.3))){
@@ -1312,6 +1345,8 @@ function moveStep(w,dt){
   if((w.wait-=dt)<=0){w.wait=.7;w.job=w.bag.length?null:moveJob(w);if(w.bag.length)w.mode='put'}
   if(!w.job){const s=stores.st1;if(s)idleAt(w,s.tx+2.6,s.z+.4-w.no*1.3,dt);return}}
  const j=w.job,o=j.o;
+ // The player may have supplied this site while the cart was walking to storage.
+ if(!pads[j.id]||!needLeft(j.id)[j.it]){w.job=null;if(w.bag.length)w.mode='put';return}
  if(walk(w,o.tx+.7,o.z+.2,v,dt)<.6){w.sp=0;if((w.t-=dt)<=0){w.t=.08;if(!(w.bag.length<j.n&&takeOut(o,j.it,w))){if(w.bag.length)w.mode='put';else w.job=null}}}
 }
 // Road builders lay planks from the wood storage, land after land.
@@ -1846,7 +1881,7 @@ function goalText(){
   if(sug.pad){
    const type=kind(sug.id);
    title=({crew:'Hire ',land:'Unlock ',shop:'Open the ',veh:'Buy ',build:'Build ',station:'Build ',market:'Build ',store:'Build ',sail:''})[type]+padName(sug.id);
-   hint='Stand still on the pad to pay';
+   hint=NEEDS[sug.id]&&S.own.st1?'Stand on the pad to use your bag and storage':'Stand still on the pad to pay';
    icon=picOf(sug.id);
   }else if(sug.node&&!sug.need){
    const item=sug.node.f.d.item;
@@ -1944,7 +1979,7 @@ function rowsFor(t){const o=[];const U=(k,pic)=>{const l=up(k),m=UPS[k][4];o.pus
   o.push({h:'Animals and factories'});for(const k in STATIONS){const s=stations[k],d=STATIONS[k],pic=stPic(d);if(s)o.push(needs(k,s.s.l,{pic:LOOK_PIC[k]?LOOK_PIC[k]+lookOf(s.s.l):pic,n:d.n,d:(k=='tour'?'A tour of '+tourStops()+' lands earns '+fmt(rideVal(s)*TOUR.pay*tourStops())+'. Adds 35%':d.ride?'Earns '+fmt(rideVal(s))+' every '+d.t+' s. Adds 35%':d.pen?(s.s.l<10?herdN(s)+' animals'+(s.s.fd>0?', fed and 50% faster':'')+'. Adds 1 more':'12 animals. Makes goods 12% faster'):d.boats?'Boats catch 25% faster, and the stall holds more':'Works 25% faster, stores more')+(d.ride?'':s.s.l<MAXL?'. Level '+((stars(s.s.l)+1)*10+1)+': '+many(d.out)+' sell for 50% more':'')+((d.in||d.boats||d.sea)&&!d.art?nextLook(s.s.l):''),l:s.s.l,c:s.s.l>=MAXL?null:stCost(k),f:()=>{const a=s.s.l++;herd(s);if(s.hm)houseTier(s);stat('ups');if(s.body)levelUp(s.g,{x:s.cx,z:s.cz-.3,w:6.2,d:4,h:4},a,s.s.l,()=>stationLook(s),d.n,LOOK_PIC[k]?LOOK_PIC[k]+lookOf(s.s.l):pic);else{pop(s.g,.4,.8);confetti(s.cx,s.cz,16)}}}));}}
  if(t=='stock'){for(const k in STORES){const d=STORES[k],q=stores[k];if(q){const l=q.s.l,add=Math.round(d.base*.5);o.push(needs(k,l,{pic:OWN_STORE.includes(k)?storePic(k)+lookOf(l):'store',n:d.n,d:storeN(q)+' of '+storeCap(q)+' filled. Adds room for '+add+(OWN_STORE.includes(k)?nextLook(l):''),l,c:l>=(d.max||25)?null:Math.ceil((d.up||padById[k].cost*.4)*Math.pow(d.grow||1.6,l)),f:()=>{q.s.l++;stat('ups');if(OWN_STORE.includes(k))levelUp(q.g,{x:q.cx,z:q.cz-.4,w:8.4,d:4.8,h:3.8},l,q.s.l,()=>storeFront(q),d.n,storePic(k)+lookOf(q.s.l));else{pop(q.g,.4,.8);confetti(q.cx,q.cz,16)}}}))}}
   const all={};for(const k in stores)for(const i in stores[k].s.it)all[i]=(all[i]||0)+stores[k].s.it[i];const ks=Object.keys(all).sort((a,b)=>ITEMS[a].v-ITEMS[b].v);
-  o.push({h:ks.length?'In storage. Upgrades use these. To build with them or sell them, take them from the orange mat':Object.keys(stores).length?'Storage is empty. Step on a purple mat to fill it':'No storage yet. You can build one in Pine camp'});
+  o.push({h:ks.length?'Building pads and upgrades use stored goods automatically. Use the orange mat to carry goods yourself.':Object.keys(stores).length?'Storage is empty. Step on a purple mat to fill it':'No storage yet. You can build one in Pine camp'});
   for(const i of ks)o.push({pic:i,n:ITEMS[i].n,d:all[i]+' stored'+(wanted(i)+all[i]>0?', next buildings need '+(wanted(i)+all[i]):''),info:1})}
  if(t=='shop'){o.push({h:'Pets, they follow you'});for(const k in PETS){const p=PETS[k];o.push({pic:k,n:p[0],d:p[1],own:S.pets[k],c:p[2],f:()=>{S.pets[k]=1;addPets()}})}
   o.push({h:'Hats, each new one adds 3% to all sales'});for(const k in HATS){const h=HATS[k];if(S.hats[k])o.push({pic:'h_'+k,n:h[0],d:S.hat==k?'You are wearing it':'In your wardrobe',wear:k});else o.push({pic:'h_'+k,n:h[0],d:'+3% sales',c:h[1],f:()=>{S.hats[k]=1;S.hat=k;wear()}})}}
