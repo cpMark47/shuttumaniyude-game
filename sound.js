@@ -143,6 +143,7 @@ function valleySound(){
    if(!p||!ac.createStereoPanner){pan.push(bus.work);continue}
    const node=ac.createStereoPanner();node.pan.value=p;node.connect(bus.work);pan.push(node);
   }
+  const stream=ac.createBufferSource();stream.buffer=clips.brook;stream.loop=true;brookGain=ac.createGain();brookGain.gain.value=0;stream.connect(brookGain);brookGain.connect(bus.nature);stream.start();
   const src=ac.createBufferSource();src.buffer=clips.wind;src.loop=true;
   breeze=ac.createGain();breeze.gain.value=.067;
   src.connect(breeze);breeze.connect(bus.nature);src.start();
@@ -159,7 +160,7 @@ function valleySound(){
    note:bell(523),pick:pop(940),
    // A mallet on timber: short, dry and warm, so a run of taps stays pleasant.
    tap:sample(.16,t=>.34*Math.sin(tau*(392+90*Math.exp(-t*90))*t)*Math.exp(-t*44)+.2*Math.sin(tau*171*t)*Math.exp(-t*30)+.05*(Math.random()*2-1)*Math.exp(-t*190))};
-  try{foley(valleyFoley,rate);foley(fieldSounds,16000);ambience()}catch(e){clips=null;throw e}
+  try{foley(valleyFoley,rate);foley(fieldSounds,16000);foley(gardenSounds,16000);ambience()}catch(e){clips=null;throw e}
  }
  function wake(){
   try{
@@ -172,15 +173,35 @@ function valleySound(){
  function setVolume(k,v){vol[k]=v;if(bus[k])bus[k].gain.setTargetAtTime(level(k),ac.currentTime,.05)}
  function setEnabled(on){
   enabled=!!on;
-  if(master)master.gain.setTargetAtTime(enabled?.76:0,ac.currentTime,.006);
+  if(master)master.gain.setTargetAtTime(enabled?.76*fadeMix:0,ac.currentTime,.006);
  }
  // Muting alone keeps the audio thread busy while the app is in the background.
  function pause(hidden){
   if(ac)(hidden?ac.suspend():ac.resume()).catch(()=>{});
  }
+ let detail={},strength=1,brookGain,brookMix=-1,fadeMix=1;
+ function settings(c){detail=c||{}}
+ function fade(k=1){
+  if(!master||fadeMix===k)return;fadeMix=k;master.gain.setTargetAtTime(enabled?.76*k:0,ac.currentTime,.17)
+ }
+ function brook(v){
+  if(!brookGain||Math.abs(v-brookMix)<.012&&v!==0||v===brookMix)return;
+  brookMix=v;brookGain.gain.setTargetAtTime(v*.65,ac.currentTime,.38)
+ }
+ function gardenSound(k,v=1,side=0){
+  if(!enabled||!ac||!clips||ac.state!=='running'||!v)return;
+  const def={chime:['bamboo1',.46],fountain:['cup',.28],falls:['bubble',.25],birds:['call',.33],shells:['shell',.28],firepit:['ember',.38],hive:['brush',.18],moon:['dew',.16],cricket:['call',.14],roof:['dew',.16],pond:['bubble',.25]};
+  if(!def[k])return;
+  const [clip,level]=def[k];
+  const dest=side&&ac.createStereoPanner?ac.createStereoPanner():bus.nature;
+  if(dest!==bus.nature){dest.pan.value=Math.max(-.65,Math.min(.65,side));dest.connect(bus.nature)}
+  const rate=k==='cricket'?1.47:k==='roof'?.54:k==='hive'?.43:.88+Math.random()*.21;
+  play(clips[clip],level*v,rate,0,dest);
+  if(k==='chime'||k==='cricket'||k==='birds')play(clips[k==='chime'?'bamboo2':clip],level*v*.62,rate*1.15,.18,dest)
+ }
  function play(buffer,gain,rate=1,delay=0,to=bus.work){
   const node=ac.createBufferSource(),volume=ac.createGain();
-  node.buffer=buffer;node.playbackRate.value=rate;volume.gain.value=gain;
+  node.buffer=buffer;node.playbackRate.value=rate;volume.gain.value=gain*(to===bus.work||pan.includes(to)?strength:1);
   node.connect(volume);volume.connect(to);
   node.start(ac.currentTime+delay);
  }
@@ -194,6 +215,8 @@ function valleySound(){
   chain[k]=elapsed<.65?(chain[k]+1)%scale.length:0;
   const pitch=scale[chain[k]],jitter=.96+Math.random()*.08;
   const lane=pan[side<-.25?0:side>.25?2:1];
+  const kind=/^(coin|payout)$/.test(k)?'coins':/^(till|air|bundle|finish)$/.test(k)?'sales':/^(wood|bamboo|frost|wheat|fruit|stone|gem|leaf|sand|catch|mow|snow|polish)$/.test(k)?'harvest':'other';
+  strength=(detail[kind]??1)*(detail.soft?.69:1);if(!strength&&kind!=='other')return;
   switch(k){
    case 'firework':if(mood==='sleep')return;play(clips.firework,.34,jitter,0,bus.nature);break;
    case 'ember':play(clips.ember,.1+Math.random()*.16,.6+Math.random()*.9,0,bus.nature);break;
@@ -201,6 +224,11 @@ function valleySound(){
    case 'shutter':play(clips.shutter,.5,1,0);break;
    case 'whistle':if(elapsed>1){play(clips.whistle,.3,.99,0);play(clips.whistle,.36,.99,.55)}break;
    case 'splash':if(elapsed>1)play(clips.splash,.41,jitter,0,bus.nature);break;
+   case 'bamboo':play(clips['bamboo'+(chain[k]%3)],.49,jitter,0,lane);play(clips.cup,.21,jitter*.84,.083,lane);break;
+   case 'frost':play(clips.pine1,.39,.77*jitter,0,lane);play(clips.brush,.25,.61,.052,lane);break;
+   case 'mow':case 'wheat':case 'snow':play(clips.brush,.26,k==='snow'?.6:k==='mow'?.79:1.09,0,lane);play(clips.rustle,.13,jitter,.052,lane);break;
+   case 'polish':play(clips.rustle,.19,.62*jitter,0,lane);break;
+   case 'finish':play(clips.cup,.35,.69,0,lane);play(clips.coin0,.32,.81,.037,lane);break;
    case 'wood':
     // Move through takes even on widely spaced trees. A quiet rustle trails the split.
     woodTake=(woodTake+1+(Math.random()<.21?1:0))%3;
@@ -240,5 +268,5 @@ function valleySound(){
     break;
   }
  }
- return {prepare,wake,setEnabled,setVolume,pause,sfx,outdoors,preset};
+ return {prepare,wake,setEnabled,setVolume,pause,sfx,outdoors,preset,brook,gardenSound,settings,fade};
 }

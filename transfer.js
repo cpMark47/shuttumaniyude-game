@@ -54,7 +54,7 @@ const FarmTransfer=(()=>{
    catch(e){notice('This save is incomplete or incompatible. Your farm is unchanged.')}
   }
   const select=()=>{out.focus();out.select();out.setSelectionRange(0,code.length)};
-  out.onclick=select;
+  panel.refresh=next=>{code=next;out.value=code};out.onclick=select;
   async function copy(){
    try{
     if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(code);

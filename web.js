@@ -53,7 +53,7 @@
   const d=document.createElement('div');d.id='install';
   d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="installh"><img src="icon-180.png" alt=""><h2 id="installh">Install the game</h2>
 <ol><li>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg> in Safari. It may be under the <b>…</b> button</li><li>Tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b>, then open the game from its new icon</li></ol>
-<p>Safari and the installed game save separately. Use Valley → Move a save to bring your farm across.</p><button>Play here for now</button></div>`;
+<p>Tap Save as you play. Safari and the installed game keep separate saves. Use Valley → Saves &amp; transfer to move your farm.</p><button>Play here for now</button></div>`;
   d.querySelector('button').onclick=()=>d.remove();
   document.body.append(d);
  });

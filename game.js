@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i),YAW=.22;
 // Keep the same key as v1 so an app update can read existing farms.
 const KEY='axe-to-acres-v1';
-const watching=()=>!!(relax||photo);
+const watching=()=>!!(relax||photo||island);
 const MAKERS=Object.keys(STATIONS).filter(k=>STATIONS[k].in);
 const padById={};PADS.forEach(p=>padById[p[0]]={id:p[0],plot:p[1],lx:p[2],lz:p[3],cost:p[4],req:p[5]});
 // Each kind of job has its own colour and gear, so nobody is taken for someone else.
@@ -19,7 +19,7 @@ const FNODE={corn:'Corn picker',rice:'Rice farmer',pine:'Lumberjack',wheat:'Fiel
 const WORKER={jack1:'Tree cutter',millh:'Mill worker',sellh:'Shopkeeper',carryh:'Shop carrier',keeph:'Storage keeper',eggcarry:'Egg shop carrier',cookh:'Hotel cook',mover:'Transport worker',roadb:'Road builder',rider:'Bicycle rider',sell7:'Egg shopkeeper',sell8:'Hotel host',roomh:'Room cleaner',feeder:'Animal feeder',sell10:'Café host',millerh:'Miller',breadh:'Baker',bakeh:'Cake baker',pastah:'Pasta cook',popcornh:'Popcorn maker',ricebowlh:'Rice cook',feedh:'Feed mill worker',vandr:'Van driver',trucker:'Truck driver',vanload:'Garage loader',pumph:'Fuel attendant',zooh:'Petting zoo host',loomh:'Weaver',tailorh:'Tailor',sell13:'Ice cream seller',chipsh:'Chips maker',sauceh:'Sauce maker',pickleh:'Pickle maker',masalah:'Spice miller',curryh:'Curry cook',kilnh:'Brick maker',potteryh:'Potter',waterh:'Water keeper',sell17:'Vegetable seller',sell18:'Spice shopkeeper',sell19:'Pottery shopkeeper',ojuiceh:'Orange juice maker',sugarh:'Sugar miller',splith:'Dessert cook',bonbonh:'Bonbon maker',lassih:'Lassi maker',jamh:'Jam maker',oilh:'Oil maker',sell20:'Fruit seller',sell21:'Sweet seller',teafach:'Tea maker',spah:'Spa host',roasterh:'Coffee roaster',hiveh:'Bee keeper',candleh:'Candle maker',glassh:'Glass blower',perfumeh:'Perfume maker',soaph:'Soap maker',sell22:'Tea seller',sell23:'Flower seller',sell24:'Soap and perfume seller',sell25:'Furniture seller',sell26:'Gift seller',furnitureh:'Furniture maker',bookcaseh:'Bookcase maker',paperh:'Paper maker',toyh:'Toy maker',kiteh:'Kite maker',printh:'Book printer',giftwh:'Gift wrapper',traindr:'Train driver',trainload:'Train loader',solarh:'Solar keeper',sell28:'Seafood seller',sell29:'Pearl seller',sell30:'Restaurant host',fisherh:'Fisher',canneryh:'Cannery worker',pearlh:'Pearl maker',necklaceh:'Necklace maker',grillh:'Seafood cook',chowderh:'Chowder cook',boath:'Boat ride host',triph:'Fishing trip host',shipdr:'Ship captain',shipload:'Dock loader',camph:'Campsite host',marshh:'Marshmallow maker',tourh:'Tour driver',pieh:'Pie baker',lanternh:'Lantern maker',festh:'Festival host',sell32:'Festival seller',direch:'Company director'};
 const marketOf=Object.fromEntries(Object.entries(KEEPERS).map(([m,k])=>[k,m]));
 const padName=id=>WORKER[id]||({shop:()=>'Plank shop',land:()=>PLOTS[id].n,station:()=>STATIONS[id].n,market:()=>MARKETS[id].n,store:()=>STORES[id].n,build:()=>BUILDS[id].n,crew:()=>CREW[id]=='*haul'?PLOTS[HAULS[id][0]].n+' carrier':CREW[id]=='*keep'?MARKETS[marketOf[id]].n.replace(/ shop$/,'')+' shopkeeper':CREW[id]=='*fair'?'Fair manager':CREW[id]=='*rent'?'Rent collector':FIELDS[CREW[id]]?FNODE[FIELDS[CREW[id]].node]:ITEMS[STATIONS[CREW[id]].out].n+(STATIONS[CREW[id]].in?' maker':' carrier'),veh:()=>VEH.find(v=>v.id==id).n,sail:()=>'Sail to a new valley'})[kind(id)]();
-const fresh=()=>({v:1,comfort:{mix:"custom",zoom:1,light:"auto",weather:"auto",still:0,power:0,quiet:0,buzz:0},pins:[],garden:0,album:[],decor:["pine","","maple","","pond","","","bench",""],endless:0,cash:0,own:{home:1},paid:{},up:{},st:{},cargo:{},markets:{},pickups:[],trails:{},bag:[],px:0,pz:1.5,ride:0,vx:0,vz:0,pets:{},hats:{cap:1},hat:'cap',goals:{},stat:{},pres:0,rate:0,at:0,snd:1,orders:[],store:{},given:{},part:12,awards:{},road:{},mk:{},mgr:{},rooms:[],vol:{music:.4,nature:.8,work:.8},inc:{},awayBy:{},ground:{},ppl:{},more:{},cars:{},deals:{on:null,offer:[]},spent:0,shop:0,home:0,wl:{},guide:0,co:freshCo()});
+const fresh=()=>({v:1,haven:Haven.defaults(),comfort:{mix:"custom",zoom:1,light:"auto",weather:"auto",still:0,power:0,quiet:0,buzz:0},pins:[],garden:0,album:[],decor:["pine","","maple","","pond","","","bench",""],endless:0,cash:0,own:{home:1},paid:{},up:{},st:{},cargo:{},markets:{},pickups:[],trails:{},bag:[],px:0,pz:1.5,ride:0,vx:0,vz:0,pets:{},hats:{cap:1},hat:'cap',goals:{},stat:{},pres:0,rate:0,at:0,snd:1,orders:[],store:{},given:{},part:12,awards:{},road:{},mk:{},mgr:{},rooms:[],vol:{music:.4,nature:.8,work:.8},inc:{},awayBy:{},ground:{},ppl:{},more:{},cars:{},deals:{on:null,offer:[]},spent:0,shop:0,home:0,wl:{},guide:0,co:freshCo()});
 let S=fresh();
 const fmt=n=>{n=Math.floor(n+1e-7);if(n<1e4)return'$'+n.toLocaleString('en-US');for(const[d,s]of[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=d){const x=Math.floor(n/d*100)/100;return'$'+(x>=100?Math.floor(x):x>=10?Math.floor(x*10)/10:x)+s}};
 const MASS='gmilk cloth corn rice flour feed bread popcorn pasta milk cheese icecream wheat fish wool juice ore honey candy choco sushi alpaca tea soup bamboo cotton gcheese grape soda chips sauce spice masala curry slab clay cane sugar ojuice lassi jam oil sand tealeaf lavender bean comb hilltea coffee soap perfume paper salt tuna tin grill chowder marsh pie lantern'.split(' '),PLURAL={potato:'potatoes',tomato:'tomatoes',chilli:'chillies',mango:'mangoes',strawberry:'strawberries'},many=(it,n=2)=>{const s=ITEMS[it].n.toLowerCase();return n==1||MASS.includes(it)?s:PLURAL[it]||s+'s'};
@@ -126,7 +126,7 @@ const traces=[];
 let nextStepSound=0,sideStep=1,blossomAt=-10;
 function gardenStep(points){
  const before=flowerCount();
- S.garden=(S.garden||0)+points;
+ S.garden=(S.garden||0)+points;S.haven.today+=points;
  if(flowerCount()===before)return;
  blossomAt=time;
  if(!reducedMotion.matches)burst('petal',P.x,1.9,P.z,q>1?5:13,2.2);
@@ -162,7 +162,7 @@ function lightPhase(){
   case 'dusk':return .644;
   case 'night':return .815;
  }
- return time%300/300;
+ return S.co.clock%300/300;
 }
 function drawMeadow(phase){
  const wet=viewWeather(),night=phase>.71&&phase<.94;
@@ -452,6 +452,17 @@ function workStep(dt){
   if(!w.done){
    w.sc.scale.y=Math.min(1,w.t/.42);
    if((w.tap-=dt)<=0&&w.t<WORK-.12){w.tap=rnd(.15,.24);if(near(look.x,look.z,w.x,w.z,24,26))sfx('hammer');burst('dust',w.x+rnd(-.5,.5)*w.w,rnd(.4,w.h*.8),w.z+rnd(.2,.5)*w.d,2,1.1);burst('chip',w.x+rnd(-.5,.5)*w.w,rnd(.6,w.h*.8),w.z+w.d*.5,2,1.6)}
+   if(!reducedMotion.matches&&w.t>.25&&w.t<1.57&&near(look.x,look.z,w.x,w.z,22,22)){
+    const j=Math.floor((w.t-.25)*3.6);
+    if(w.stage!==j){
+     w.stage=j;
+     for(const side of [-1,1]){
+      const y=j<2?.42+w.h*j*.25:j===2?w.h*.58:w.h*.91;
+      const x=w.x+side*w.w*(j<3?.32:.18),z=w.z+w.d*.39;
+      fly(j===2?'glass':'plank',x+side*1.3,y+.9,z+1.7,()=>[x,y,z],null,.27,'unload',side*.21)
+     }
+    }
+   }
    if(w.t>=WORK){w.done=true;if(w.swap)w.swap();else w.g.visible=true;pop(w.g,.5,.72);burst('dust',w.x,.6,w.z+w.d*.4,16,4.2);confetti(w.x,w.z,18);if(near(look.x,look.z,w.x,w.z,24,26))sfx('reveal')}
   }else{w.sc.scale.y=Math.max(.01,1-(w.t-WORK)/.3);if(w.t>WORK+.3){endWork(w);works.splice(i,1)}}
  }
@@ -548,18 +559,19 @@ const SITE=[-1,1].flatMap(a=>[...[-1,1].map(b=>['b',0xb9824a,.2,.9,.2,a*2.25,.45
 function refreshPads(anim=true){wantT=-1;for(const id in padById){const p=padById[id],on=!S.own[id]&&S.own[p.plot]&&(!p.req||p.req.split('+').every(q=>S.own[q]));
  if(on&&!pads[id]){const[x,z]=pc(p.plot);p.x=x+p.lx;p.z=z+p.lz;p.c=document.createElement('canvas');p.c.width=p.c.height=256;p.tex=new T.CanvasTexture(p.c);p.tex.colorSpace=T.SRGBColorSpace;p.tex.anisotropy=4;p.m=flat(p.tex,3.7,3.7);p.m.position.set(p.x,.09,p.z);world.add(p.m);if(['station','market','store','shop','build'].includes(kind(id))){p.s=mesh(SITE);p.s.position.set(p.x,0,p.z);world.add(p.s)}pads[id]=p;padFace(p);if(anim)pop(p.m,.4)}
  if(!on&&pads[id]){if(p.s){world.remove(p.s);p.s.geometry.dispose();p.s=null}world.remove(p.m);p.tex.dispose();p.m.material.dispose();p.m.geometry.dispose();p.m=p.tex=p.c=null;delete pads[id]}}}
-function acquire(id){S.own[id]=1;delete S.paid[id];delete S.given[id];const K=kind(id),p=padById[id];refreshPads();
+function acquire(id){if(S.haven.project===id)S.haven.project='';S.own[id]=1;delete S.paid[id];delete S.given[id];const K=kind(id),p=padById[id];refreshPads();
  if(K!='land'&&K!='crew')news.tell({m11:'clothes',m12:'garage',m13:'cart',zoo:'zoo',fuel:'fuel',homes:'homes',m7:'eggshop',m8:'hotel',bridge:'bridge',flourmill:'windmill',m10:'cafe',m17:'vegmarket',m18:'spiceshop',m19:'potshop',kiln:'kiln',wtower:'watertower',curry:'curry',m20:'fruitbar',m21:'sweetshop',sugar:'sugar',split:'split',jam:'jam',m22:'teastall',m23:'flowershop',m24:'scentshop',spa:'spa',roastery:'roastery',hives:'hives',glass:'glass',perfume:'perfume',m25:'showroom',m26:'giftshop',m27:'train',solar:'solar',paper:'paper',toy:'toy',kite:'kite',print:'print',boats:'boats',m28:'seafood',cannery:'cannery',pearlroom:'pearls',m29:'pearlshop',necklace:'necklace',m30:'restaurant',boatride:'boatride',trip:'trip',m31:'ship',chowder:'chowder',camp:'camp',marsh:'marsh',tour:'tour',pie:'pie',m32:'festmarket',lantern:'lantern',stage:'stage',hq:'hq'}[id]||{crew:'crew',veh:'veh',store:'store',shop:'shop'}[K]||(id=='sawmill'?'mill':id=='sail'?'land':'build'),{n:padName(id),pic:picOf(id),c:crew.length+1});
  if(id=='sawmill'&&camp){camp.removeFromParent();camp.geometry.dispose();camp=null}
  if(K=='land'){addLand(id);stat('lands');news.tell('land',{n:PLOTS[id].n,pic:landPic[id]})}if(K=='shop')startWork(markets.m1.body,{x:markets.m1.cx,z:markets.m1.cz,w:5.8,d:3.8,h:3},shopFront);if(K=='station')addStation(id);if(K=='market'){const[x,z]=pc(p.plot),g=new T.Group();g.position.set(x,0,z);world.add(g);addMarket(id,g);const m=markets[id];boxes[p.plot]&&startWork(m.g,{x:m.cx,z:m.cz,w:6,d:4,h:3.4})}if(K=='store')addStore(id);if(K=='build')addBuild(id);if(K=='crew'){addCrew(id,p.x,p.z);stat('crew');const w=nameOf(crew[crew.length-1].who.n);news.tell('crew',{n:padName(id),pic:picOf(id),c:crew.length,w});if(id=='trucker')news.tell('truck')}
  if(K=='veh'){S.ride=0;S.vx=p.x;S.vz=p.z;setVehicle(true)}
  refreshPads();banner(padName(id)+(K=='crew'?' hired!':' unlocked!'));sfx('build');confetti(K=='land'?pc(id)[0]:p.x,K=='land'?pc(id)[1]:p.z,40);
- if(K=='sail')dialog('A new valley','Start again with everything sold for '+(S.pres+2)+'x. Pets and hats come with you.','Set sail',()=>{const o=S;S=fresh();Object.assign(S,{pres:o.pres+1,pets:o.pets,hats:o.hats,hat:o.hat,snd:o.snd,vol:o.vol,comfort:o.comfort,garden:o.garden,album:o.album,decor:o.decor,endless:o.endless,pins:o.pins,goals:o.goals,co:o.co,home:o.home,guide:99,stat:{...o.stat,lands:0,crew:0}});rebuild();save()},'Stay here',()=>{delete S.own.sail;S.paid.sail=padById.sail.cost-1;S.given.sail={...NEEDS.sail};P.z-=4.5;dwell=0;refreshPads();save()});
+ if(K=='sail')dialog('A new valley','Start again with everything sold for '+(S.pres+2)+'x. Pets and hats come with you.','Set sail',()=>{const o=S;S=fresh();Object.assign(S,{pres:o.pres+1,pets:o.pets,hats:o.hats,hat:o.hat,snd:o.snd,vol:o.vol,comfort:o.comfort,garden:o.garden,haven:o.haven,album:o.album,decor:o.decor,endless:o.endless,pins:o.pins,goals:o.goals,co:o.co,home:o.home,guide:99,stat:{...o.stat,lands:0,crew:0}});rebuild();save()},'Stay here',()=>{delete S.own.sail;S.paid.sail=padById.sail.cost-1;S.given.sail={...NEEDS.sail};P.z-=4.5;dwell=0;refreshPads();save()});
  save()}
 
 // ---------- People ----------
 const P={x:0,z:0,ry:.85,sp:0,r:.45,sw:0,hit:0,w:0,cool:0,get bag(){return S.bag}};
-const me=person(0xee4334,null);me.scale.setScalar(1.36);me.tool=mesh(TOOL_ART);me.p.B.add(me.tool);scene.add(me);
+const goldAxe=mesh(TOOL_ART.map((p,i)=>[p[0],i===0?0x724522:i===1?0xdda01b:0xffe373,...p.slice(2)]));
+const me=person(0xee4334,null);me.scale.setScalar(1.36);me.tool=mesh(TOOL_ART);me.p.B.add(me.tool,goldAxe);scene.add(me);
 let hatMesh=null,veh=null;
 function wear(){if(hatMesh){me.remove(hatMesh);hatMesh.geometry.dispose()}hatMesh=mesh(HAT_ART[S.hat]);hatMesh.scale.set(1.39,1.08,1.37);hatMesh.position.y=-.054;me.add(hatMesh)}
 const vehDef=()=>{let r=null;for(const v of VEH)if(S.own[v.id])r=v;return r};
@@ -744,11 +756,12 @@ function drawFlight(f){
  const grab=f.fx==='gather',serve=f.fx==='serve',trail=f.fx==='trail';
  const k=coin?t*(.31+.69*t):t*t*(3-2*t);
  const arc=4*t*(1-t),bend=f.bend*arc;
- const bounce=coin&&t<.32?.32*Math.sin(t/.32*Math.PI):0;
+ const bounce=coin&&t<.32?.32*Math.sin(t/.32*Math.PI):grab&&t>.66?.13*Math.sin((t-.66)*18):0;
  const X=f.x+(x-f.x)*k+bend,Y=f.y+(y-f.y)*k+bounce+arc*(trail?.93:coin?1.74+f.bend*.42:grab?1.14:.55),Z=f.z+(z-f.z)*k-bend*.27;
  if(coin){
   const size=(1.42+arc*.49)*Math.min(1,(1-t)*5);
   put('coin',X,Y,Z,.22+Math.PI*2*t,size,-.54);
+  if(q===0&&t>.24&&t<.93)for(let i=1;i<=2;i++)put('pollen',X+(f.x-x)*i*.053,Y+.16*i,Z+(f.z-z)*i*.053,0,(1-.24*i)*arc);
   if(q<2)put('glint',X+(f.x-x)*.08,Y+.25,Z+(f.z-z)*.08,.23,.64*arc,-.72,t*3);
  }else{
   put(f.it,X,Y,Z,grab?P.ry+(1-k)*2.2:serve?1.8*k:arc*1.4,1+arc*(grab?.31:.12),arc*.38,bend*.55);
@@ -821,7 +834,7 @@ function deliverMarket(m,bag,byCrew,x,z){
  while(bag.length){
   const it=bag.pop();
   const jackpot=Math.random()<.02*up('gold');
-  const price=worth(it)*priceMul()*m.d.x*hot(it)*(m.id=='m1'?shopMul(it):OWN_LOOK[m.id]?1+.12*mkL(m.id):1)*(jackpot?5:1);
+  const price=worth(it)*priceMul()*m.d.x*hot(it)*visitorBonus(it)*(m.id=='m1'?shopMul(it):OWN_LOOK[m.id]?1+.12*mkL(m.id):1)*(jackpot?5:1);
   const prev=m.goods[m.goods.length-1];
   if(prev&&prev.it===it&&prev.crew===byCrew&&prev.price===price&&prev.n<batchSize)prev.n++;
   else{
@@ -852,7 +865,9 @@ function updateMarket(m,dt){
  // A shopkeeper takes the goods from the shelf, turns round and hands them over. The player hands them out straight from the mat.
  if(atShop(m))m.act=null;
  else{if(!m.act){m.act={t:0};life.order(m,m.goods[0].it,n)}m.act.it=m.goods[0].it;if((m.act.t+=dt*crewMul()/SERVE)<1)return;m.act=null}
- const buyer=q.buy(m.goods[0].it,n);life.thanks(m,buyer);
+ const buyer=q.buy(m.goods[0].it,n);life.thanks(m,buyer);S.haven.buyers++;
+ if(!buyer.favourite)buyer.favourite=buyer.item;
+ if(buyer.favourite===buyer.item&&near(look.x,look.z,m.x,m.z,13,15))burst('heart',m.cx+buyer.model.position.x,2,m.cz+buyer.model.position.z,1,1.4);
  let cash=0,crewCash=0;
  for(let i=0;i<count;i++){
   const lot=m.goods.shift(),value=lot.price*lot.n;
@@ -875,7 +890,7 @@ function updateMarket(m,dt){
    for(let i=-1;i<=1;i++)fly('coin',bx+i*.23,1.38,bz,()=>[P.x,1.48,P.z],null,.23+.038*i,'sale',i*.83);
   }
  }
- if(cash)S.pickups.push({value:cash,left:.23,sale:true});
+ if(cash)S.pickups.push({value:cash,left:.23,sale:true,finish:!m.goods.length});
 }
 function drawMarket(m){
  const visible=near(look.x,look.z,m.x,m.z,34,38)&&inView(m.cx,1.6,m.cz,11);
@@ -929,6 +944,7 @@ function drawShelves(m){
  }
 }
 function recordSale(it,n){
+ if(['apple','mango','orange','coconut'].includes(it))S.haven.fruit+=n;
  {const a=S.stat.sold||0;stat('sold',n);for(const c of[100,1000,10000,100000])if(a<c&&S.stat.sold>=c)news.tell('sold',{c:c.toLocaleString('en-US')})}
  if(it=='plank')stat('planks',n);
  for(const o of S.orders)if(o.it===it)o.got=Math.min(o.n,o.got+n);
@@ -940,6 +956,108 @@ $('cash').parentElement.addEventListener('animationend',e=>e.currentTarget.class
 // A drone pays the current item value, including global and seasonal bonuses.
 // Quote once per visit so production, the clock and boosts never change a tapped price.
 let airTrip=null;
+let lastAuto=0;
+const visitorBonus=it=>S.haven.daily===Haven.date()&&S.haven.stamp===S.haven.daily&&it===['apple','log','plank','fish'][S.haven.merchant]?1.2:1;
+function autoPlan(execute){
+ const h=S.haven,id=h.project,need=id&&pads[id]?needLeft(id):{},reserve={},remaining=[],toSell=[],loaded={},rooms={},toStore=[];
+ const allow=new Set(h.allow);
+ for(const k in need)reserve[k]=Math.max(0,need[k]-stockOf(k));
+ for(const it of S.bag){
+  if(reserve[it]>0){reserve[it]--;remaining.push(it);continue}
+  if(!allow.has(it)){remaining.push(it);continue}
+  let kept=false;
+  if(h.auto==='store'||h.auto==='both'){
+   for(const k in stores){
+    const o=stores[k];if(!takes(o,it))continue;
+    if(rooms[k]===undefined)rooms[k]=storeCap(o)-storeN(o);
+    if(rooms[k]>0){
+     rooms[k]--;kept=true;toStore.push(it);
+     if(execute)o.s.it[it]=(o.s.it[it]||0)+1;
+     break
+    }
+   }
+  }
+  if(!kept){
+   if(h.auto==='sell'||h.auto==='both'){toSell.push(it);loaded[it]=(loaded[it]||0)+1}
+   else remaining.push(it)
+  }
+ }
+ const mult=priceMul(),value=Object.keys(loaded).reduce((a,k)=>a+Math.round(loaded[k]*worth(k)*mult*hot(k)*visitorBonus(k)),0);
+ return {remaining,toSell,toStore,loaded,value}
+}
+function autoDrone(){
+ const {remaining,toSell,toStore,loaded,value}=autoPlan(true),load=toStore.concat(toSell);
+ if(!load.length)return;
+ airTrip={t:0,load,before:S.bag,storing:!toSell.length};S.bag=remaining;
+ for(const it in loaded)recordSale(it,loaded[it]);
+ if(toSell.length)S.pickups.push({sale:true,value,left:1.12,finish:true});
+ S.haven.autoCount+=load.length;
+ if(toStore.length&&!S.comfort.quiet)floater(toStore.length+' stored',P.x,2.6,P.z);
+ setDroneBusy(true);unloading=false;sugT=0;sfx('air');save()
+}
+function droneRules(box,note){
+ const h=S.haven,refresh=()=>{save();drawValley()};
+ note('Choose what to send when your bag fills. Manual selling stays available.');
+ box.append(Haven.select('Full bag',h.auto,[['off','Manual only'],['store','Store only'],['both','Store, sell rest'],['sell','Sell surplus']],v=>{h.auto=v;refresh()},'autoMode'));
+ const ids=Object.keys(pads).sort((a,b)=>pads[a].cost-pads[b].cost);
+ box.append(Haven.select('Protect project',pads[h.project]?h.project:'',[['','None'],...ids.map(id=>[id,padName(id)])],id=>{h.project=id;sugT=0;refresh()},'project'));
+ if(pads[h.project]){
+  const n=needLeft(h.project);note(Object.keys(n).map(k=>ITEMS[k].n+' · '+stockOf(k)+' stored, '+bagN(k)+' in bag, '+n[k]+' needed').join(' / ')||'All materials supplied');
+  note('Your guide points to this project or its missing supplies. The drone reserves the shortfall at pickup.')
+ }
+ const summary=Haven.elem('p','','valleyNote'),list=Haven.elem('div',undefined,'allowList');
+ const preview=()=>{const a=autoPlan(false);summary.textContent='Current bag · '+a.remaining.length+' kept · '+a.toStore.length+' stored · '+a.toSell.length+' sold for '+fmt(a.value)};
+ const items=[...new Set([...S.bag,...h.allow,...Object.values(fields).map(o=>o.d.item),...Object.values(stations).map(o=>o.d.out)])].filter(k=>ITEMS[k]&&k!=='cash');
+ box.append(summary,Haven.group(Haven.button('Select shown',()=>{h.allow=items;refresh()}),Haven.button('Clear all',()=>{h.allow=[];refresh()})),list);
+ for(const k of items){
+  const b=Haven.button(ITEMS[k].n,()=>{h.allow=h.allow.includes(k)?h.allow.filter(i=>i!==k):[...h.allow,k];b.setAttribute('aria-pressed',h.allow.includes(k));preview();save()});
+  b.setAttribute('aria-pressed',h.allow.includes(k));b.dataset.good=k;list.append(b)
+ }
+ preview()
+}
+function startCalm(theme,scene){
+ const h=S.haven,c=S.comfort;
+ let dest=h.place;
+ if(theme){
+  const [,mix,light,weather,place]=Haven.themes[theme];Object.assign(c,{mix,light,weather,still:1});
+  if(S.own[place])dest=place;
+  const levels=MIXES[mix]||[.13,.82,.37];
+  Object.keys(SOUNDS).forEach((k,i)=>S.vol[k]=levels[i])
+ }else if(scene){
+  dest=scene.place;Object.assign(c,{light:scene.light,weather:scene.weather,mix:scene.mix,still:+scene.still});h.drift=+scene.drift;
+  Object.keys(SOUNDS).forEach((k,i)=>S.vol[k]=scene.vol[i])
+ }
+ applyComfort();sndIcon();relaxOn();
+ if(dest&&S.own[dest]){const [x,z]=pc(dest);Object.assign(look,{x,z});Object.assign(relax,{x,z,t:Infinity})}
+ relax.theme=theme||'';relax.pan=!!h.drift&&!reducedMotion.matches
+}
+let layerClock=0,toneNext={},soundTick=0;
+function atmosphere(dt,type){
+ const h=S.haven;
+ if((soundTick-=dt)>0)return;soundTick=.16;layerClock+=.16;
+ const g=type==='garden'||type==='sail'||type==='train',m=relax?.theme;
+ let stream=type==='fish'||type==='clean'||type==='tank'?.54:0;
+ function layer(k,level,side,period){
+  if(!level)return;
+  if(k==='falls'||k==='fountain')stream=Math.max(stream,level);
+  if(layerClock<(toneNext[k]||0))return;
+  audio.gardenSound(k,level,side);toneNext[k]=layerClock+period*(.74+Math.random()*.68)
+ }
+ if(g||h.garden||m==='midnight'){
+  const loop=type==='sail'||type==='train';
+  S.decor.forEach((k,i)=>{
+   if(!Haven.sounds[k])return;
+   const x=i%3-1,z=(i/3|0)-1,a=island?.bearing||0;
+   const close=loop?.42+.24*(x*Math.sin(a)+z*Math.cos(a)):.76;
+   layer(k,(h.volumes[k]??.75)*close,x*.41,({firepit:.7,hive:3,falls:5,pond:4,moon:6})[k]||3.7)
+  })
+ }
+ if(type==='room'||m==='cottage'){layer('firepit',.83,-.22,.63);if(m==='cottage')layer('roof',.38,.38,1.2)}
+ if(m==='midnight')layer('cricket',.29,-.31,2.1);
+ if(type==='harvest'&&island?.stream)stream=.66;
+ audio.brook(stream)
+}
+
 function showPickup(){
  const counts=new Map(),list=$('airItems'),send=$('airSend'),all=$('airAll');
  for(const it of S.bag)counts.set(it,(counts.get(it)||0)+1);
@@ -954,7 +1072,7 @@ function showPickup(){
  }
  for(const [it,qty] of counts){
   const row=document.createElement('button'),icon=new Image(),name=document.createElement('span'),value=document.createElement('b');
-  const price=Math.round(qty*worth(it)*mult*hot(it));
+  const price=Math.round(qty*worth(it)*mult*hot(it)*visitorBonus(it));
   const lot={it,qty,price,selected:true,row};lots.push(lot);
   row.className='airLot';row.dataset.item=it;row.setAttribute('aria-pressed','true');
   icon.alt='';icon.src=(pics[it]||pics.pack).url;
@@ -1008,7 +1126,7 @@ function stepDrone(dt){
   for(let i=0;i<n;i++)fly(load[Math.floor(i*load.length/n)],x+rnd(-.22,.22),y+i*.08,z,dest,null,.22+.023*i,'serve',.3-i*.09);
   sfx('bundle');
  }
- if(prev<.86&&t>=.86){
+ if(!trip.storing&&prev<.86&&t>=.86){
   const [x,y,z]=airPosition(t);
   for(let i=-1;i<=1;i++)fly('coin',x+i*.2,y-.7,z,()=>[P.x,1.6,P.z],null,.26+i*.035,'sale',i*.65);
   sfx('till',.45,.65);
@@ -1071,7 +1189,7 @@ function collectCoins(dt){
   const coin=S.pickups[i];coin.left-=dt;
   if(coin.left>0)continue;
   S.pickups.splice(i,1);earn(coin.value,false);
-  sfx(coin.sale?'payout':'coin',coin.side||0);sugT=0;
+  sfx(coin.finish?'finish':coin.sale?'payout':'coin',coin.side||0);sugT=0;
   if(!watching()){touchPulse(coin.sale?11:5);gardenStep(coin.sale?3:1)}
   accent('coin',P.x,1.43,P.z);
   $('cash').parentElement.classList.add('collect');
@@ -1130,7 +1248,7 @@ addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});addEventListener
 const cv=$('c'),wake=audio.wake;
 addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 cv.addEventListener('pointerdown',e=>{if(island&&island.type!=='harvest'){
- if(island.tap(e.clientX,e.clientY))save();return
+ if(island.tap?.(e.clientX,e.clientY))save();return
 }if(photo)return photoDown(e);if(joy.on||e.button>0)return;if(relax){if(relax.id===undefined)Object.assign(relax,{id:e.pointerId,px:e.clientX,py:e.clientY,far:0});return}joy.on=true;joy.id=e.pointerId;joy.x=e.clientX;joy.y=e.clientY;joy.dx=joy.dy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}$('stick').hidden=false;$('stick').style.left=joy.x+'px';$('stick').style.top=joy.y+'px';$('stick').firstChild.style.transform=''});
 cv.addEventListener('pointermove',e=>{if(photo)return photoMove(e);if(relax){if(e.pointerId!==relax.id)return;const x=e.clientX-relax.px,y=e.clientY-relax.py;relax.far+=hyp(x,y);relax.px=e.clientX;relax.py=e.clientY;if(relax.far>8)relaxDrag(x,y);return}if(!joy.on||e.pointerId!=joy.id)return;let x=e.clientX-joy.x,y=e.clientY-joy.y;const d=hyp(x,y);if(d>48){x*=48/d;y*=48/d}$('stick').firstChild.style.transform=`translate(${x}px,${y}px)`;joy.dx=d<7?0:x/48;joy.dy=d<7?0:y/48});
 const joyEnd=e=>{if(e&&e.pointerId!=joy.id)return;joy.on=false;joy.dx=joy.dy=0;$('stick').hidden=true};
@@ -1169,6 +1287,13 @@ const GUIDE=[
  {t:'Cut your first planks',h:'Stay on the orange mat. The saw runs while you are there',ok:()=>bagN('plank')>0||S.stat.planks>0,at:()=>{const o=stations.sawmill;return o?{x:o.ox,z:o.oz,icon:'plank'}:null}},
  {t:'Sell your first plank',h:'Stand on SELL',ok:()=>S.stat.planks>0,at:()=>bagN('plank')?{x:markets.m1.x,z:markets.m1.z,drop:1,icon:'plank'}:null}];
 function suggest(){
+ const proj=S.haven.project,site=proj&&pads[proj];
+ if(site&&!S.own[proj]){
+  const need=needLeft(proj);
+  const it=Object.keys(need).find(k=>need[k]>have(k));
+  if(it){const q=chase(it,need[it]-have(it),padName(proj),0);if(q)return q}
+  return {x:site.x,z:site.z,t:padName(proj),id:proj,pad:1}
+ }
  while(S.guide<GUIDE.length&&GUIDE[S.guide].ok()){S.guide++;if(S.guide==GUIDE.length)banner('You are in business!')}
  const g=GUIDE[S.guide],s=g?.at?.()||nextStep();
  if(!g||!s)return s;
@@ -1217,7 +1342,15 @@ function logsBack(e,n){
 function backToForest(){logsBack(P,10);floater('Extra logs go back to the forest',P.x,2.9,P.z,1)}
 function takeFrom(o,e,limit){if(e==P&&o.id=='sawmill'&&o.s.out>0&&logJam())backToForest();if(o.d.ride){if(o.s.out<=0)return false;o.s.out--;earn(rideVal(o),0);sfx('coin');fly('cash',o.ox+rnd(-1,1),.5,o.oz,()=>[P.x,1.3,P.z]);return true}if(o.s.out<=0||e.bag.length>=limit)return false;const it=o.d.out;if(e==P&&!outlet(it)){if((onlyT-=.05)<=0){onlyT=2.4;floater('No shop for '+many(it)+' yet',P.x,2.7,P.z,1)}return false}o.s.out--;e.bag.push(it);fly(it,o.ox+rnd(-.6,.6),.8,o.oz,()=>[e.x,1.2,e.z]);return true}
 const onlyText=m=>m.id=='m8'?'The hotel takes dishes only':m.id=='m10'?'The café takes bread, cakes and warm dishes':'The '+m.d.n.toLowerCase()+' takes only '+(m.d.only.length>4?m.d.only.slice(0,3).map(i=>many(i)).join(', ')+' and the like':m.d.only.map(i=>many(i)).join(', ').replace(/, ([^,]*)$/,' and $1')).toLowerCase();
-function step(dt){if(island){island.step(dt,island.type==='harvest'?inputDir():null);return}time+=dt;bagBounce=Math.max(0,bagBounce-dt);if(boost>0)boost-=dt;workStep(dt);news.step(dt);sky.step(dt);
+let moment=0,checkAwards=0;
+function step(dt){
+ moment+=dt;
+ if((checkAwards-=dt)<=0){
+  checkAwards=1.5;Haven.day(S);Haven.earn(S,S.comfort.quiet||relax||photo?null:status45);
+ }
+ if(island){island.step(dt,island.type==='harvest'?inputDir():null);if(S.haven.crew!=='work')return}
+ if(relax&&S.haven.crew==='rest')return;
+ time+=dt;bagBounce=Math.max(0,bagBounce-dt);if(boost>0)boost-=dt;workStep(dt);news.step(dt);sky.step(dt);
  // Keep production running while menus are open, without spending on pads.
  if($('sheet').hidden&&!watching()){
  let[dx,dz]=inputDir();if(bot){const t=bot();if(t){const d=hyp(t.x-P.x,t.z-P.z),[gx,gz]=aim(P,t.x,t.z),k=hyp(gx-P.x,gz-P.z)||1;const lim=t.node?1.1:.35;if(d>lim){const q=Math.min(1,k/(speed()*dt));dx=(gx-P.x)/k*q;dz=(gz-P.z)/k*q;if(q<.06){P.x=gx;P.z=gz}}else dx=dz=0}}
@@ -1226,6 +1359,7 @@ function step(dt){if(island){island.step(dt,island.type==='harvest'?inputDir():n
  push(P);if(mag>.05&&!S.ride)footfall(sp*rm*dt,rm);if(P.cool>0)P.cool-=dt;
  if(veh){if(S.ride){veh.position.set(P.x,0,P.z);veh.rotation.y=P.ry;S.vx=P.x;S.vz=P.z;veh.drum.rotation.x+=dt*(mag>.05?16:6);veh.drum.scale.x=1+.03*up('veh')}else if(P.cool<=0&&hyp(P.x-S.vx,P.z-S.vz)<1.7){giveBack();S.ride=1;P.cool=.5;sfx('up')}}
  const C=cap();
+ if(S.haven.auto!=='off'&&S.bag.length>=C&&time>=lastAuto&&!airTrip){lastAuto=time+.36;autoDrone()}
  sweepCoins(dt);
  // Pick up on contact. There is no swing, hold timer or turn towards the tree.
  if(S.bag.length<C){
@@ -1314,7 +1448,13 @@ function step(dt){if(island){island.step(dt,island.type==='harvest'?inputDir():n
   if(d.host&&o.busy)o.open=time;if(d.host&&!o.busy&&millT<0&&!S.own[d.host]&&hyp(P.x-o.ox,P.z-o.oz)<8){millT=7;floater('Stand here to welcome visitors',o.ox,2.6,o.oz,1)}
   if(d.ride&&(d.host?S.own[d.host]:d.ride=='house'?S.own.renth:S.own.fairh)&&s.out>0){const v=rideVal(o)*s.out;earn(v,1);credit(d.plot,v);s.out=0}
   if(o.an.length)life.animals(o,dt)}
- lendVehicle();for(const w of crew)crewStep(w,dt);if(roadSite)roadSite.visible=time-siteT<2&&time>=siteT;for(const w of bosses)bossStep(w,dt);guestStep(dt);taleStep(dt);life.step(dt);
+ lendVehicle();for(const w of crew){
+  // Batch distant movement, leaving shared queues, inventory and the clock live.
+  const far=crew.length>48&&!w.chat&&!w.car&&w!==driver&&w.src[0]!=='*'&&(Math.abs(w.x-look.x)>42||Math.abs(w.z-look.z)>47);
+  const tick=(w.pendingDt||0)+dt;
+  if(far&&tick<.049){w.pendingDt=tick;continue}
+  w.pendingDt=0;crewStep(w,tick)
+ }if(roadSite)roadSite.visible=time-siteT<2&&time>=siteT;for(const w of bosses)bossStep(w,dt);guestStep(dt);taleStep(dt);life.step(dt);
  // extras
  crewT+=dt;if(crewT>=10){S.rate=S.rate*.7+crewEarn/crewT*.3;for(const k in PLOTS)if(S.inc[k]||landEarn[k])S.inc[k]=(S.inc[k]||0)*.7+(landEarn[k]||0)/crewT*.3;landEarn={};crewEarn=0;crewT=0}
  if(S.pets.goose&&(goose+=dt)>10){goose=0;const g=pets.find(p=>p.id=='goose'),v=Math.max(400,S.rate*3)*(1+S.pres);if(g){earn(v,0);fly('coin',g.x,.8,g.z,()=>[P.x,1.2,P.z],()=>sfx('coin'),.5)}}
@@ -1346,9 +1486,9 @@ function gain(n){
  const chip=chipOf[n.f.d.node]||'leaf';
  const wood=chip==='chip',side=n.x-P.x;
  if(wood){
-  n.cutAngle=Math.atan2(side,n.z-P.z)-n.ry;
-  scatterTree(n);sfx('wood',side);
- }else{burst(chip,n.x,.7,n.z,q>=2?4:7,2.75);sfx(chip==='stone'?(n.f.d.node==='crystal'?'gem':'stone'):chip==='dust'?'sand':FOOD.has(it)?'fruit':'leaf',side)}
+  n.cutAngle=(P.sp>.4?P.ry:Math.atan2(side,n.z-P.z))-n.ry;
+  scatterTree(n);sfx(n.f.d.node==='frostpine'?'frost':n.f.d.node==='bamboo'?'bamboo':'wood',side);
+ }else{burst(chip,n.x,.7,n.z,q>=2?4:7,2.75);sfx(n.f.d.node==='wheat'?'wheat':n.f.d.node==='bamboo'?'bamboo':chip==='stone'?(n.f.d.node==='crystal'?'gem':'stone'):chip==='dust'?'sand':FOOD.has(it)?'fruit':'leaf',side)}
  for(let i=0;i<y&&S.bag.length<cap();i++){
   S.bag.push(it);
   if(wood)fly(it,n.x+rnd(-.24,.24),.68+i*.24,n.z,bagTarget,i===0?caught:null,.15+i*.027,'gather',i%2?-.4:.4);
@@ -1740,11 +1880,11 @@ function drawTour(w){
 }
 // The camp fire crackles while guests sit around it. After dark there are fireworks behind the festival stage.
 let emberT=0,boomN=-1;
-const isDark=()=>{const f=(time%300)/300;return f>.715&&f<.937},SHOW=2.6,isOpen=o=>!!o&&time-(o.open??-9)<3;
+const isDark=()=>{const f=(S.co.clock%300)/300;return f>.715&&f<.937},SHOW=2.6,isOpen=o=>!!o&&time-(o.open??-9)<3;
 function townStep(dt){
  if((emberT-=dt)<0){emberT=rnd(.12,.7);const o=stations.camp;if(isOpen(o)&&near(look.x,look.z,o.cx,o.cz,9,9))sfx('ember')}
  const o=stations.stage;if(isOpen(o)&&isDark()){const n=Math.floor(time/SHOW-.42);if(n!=boomN){if(boomN>=0&&near(look.x,look.z,o.cx,o.cz,22,24))sfx('firework');boomN=n}}else boomN=-1;
- if(news.finale&&$('dlg').hidden&&$('sheet').hidden&&!relax&&!photo){news.finale=0;confetti(P.x,P.z,60);sfx('reveal');save();dialog('A business empire',(S.co.name||'Your company')+' is worth a billion. It all began with one axe and one tree. The whole valley is on the front page today.','Read the paper',()=>{tab='news';openSheet()},'Later',()=>{})}
+ if(!island&&news.finale&&$('dlg').hidden&&$('sheet').hidden&&!relax&&!photo){news.finale=0;confetti(P.x,P.z,60);sfx('reveal');save();dialog('A business empire',(S.co.name||'Your company')+' is worth a billion. It all began with one axe and one tree. The whole valley is on the front page today.','Read the paper',()=>{tab='news';openSheet()},'Later',()=>{})}
 }
 function drawTown(){
  const o=stations.stage;
@@ -1965,7 +2105,7 @@ let sizedAt=0;
 function draw(dt){if(island)return visitFrame(dt);for(const k in batch)batch[k].count=0;const big=S.ride&&veh?1.22:1;const D=(W<Hh?clamp(20*Hh/W,28,46):clamp(52*Hh/W,28,32))*big*(S.comfort.zoom||1);camD+=((photo?photo.d:D)-camD)*Math.min(1,dt*(photo?9:2.5));const f=1-Math.exp(-dt*10);const eye=focus||P,ease=focus?f*.45:f;if(relax)relaxStep(dt);else if(photo)photoStep(dt);else{look.x+=(eye.x-look.x)*ease;look.z+=(eye.z-look.z)*ease}
  const yw=photo?photo.yaw:YAW,cf=photo?Math.cos(photo.el)*1.015:.69,ch=photo?Math.sin(photo.el)*1.015:.745;cam.position.set(look.x+Math.sin(yw)*camD*cf,camD*ch,look.z+Math.cos(yw)*camD*cf);cam.lookAt(look.x,.6,look.z);placeSun();
  cam.updateMatrixWorld();viewVolume.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
- updateShadow(dt);day(dt);weatherLight();const ride=S.ride&&veh;shade.position.set(P.x,.105,P.z);shade.scale.setScalar(ride?2.1:1);me.scale.setScalar(ride?1.08:1.36);pose(me,P,dt,false);if(ride){me.position.set(P.x-Math.sin(P.ry)*.15*veh.big,.62*veh.big,P.z-Math.cos(P.ry)*.15*veh.big);me.p.L.rotation.x=me.p.R.rotation.x=-1.4;me.p.A.rotation.x=me.p.B.rotation.x=-1.1}me.tool.visible=!ride;me.tool.scale.setScalar(.88);
+ updateShadow(dt);day(dt);weatherLight();const ride=S.ride&&veh;shade.position.set(P.x,.105,P.z);shade.scale.setScalar(ride?2.1:1);me.scale.setScalar(ride?1.08:1.36);pose(me,P,dt,false);if(ride){me.position.set(P.x-Math.sin(P.ry)*.15*veh.big,.62*veh.big,P.z-Math.cos(P.ry)*.15*veh.big);me.p.L.rotation.x=me.p.R.rotation.x=-1.4;me.p.A.rotation.x=me.p.B.rotation.x=-1.1}const gilt=S.haven.skin&&S.haven.gifts.includes('gold');goldAxe.visible=!ride&&!!gilt;me.tool.visible=!ride&&!gilt;me.tool.scale.setScalar(.88);
  if(airTrip)drawDrone(airTrip.t);
  const carried=airTrip&&airTrip.t<.46?airTrip.before:S.bag;
  if(ride){const b=1.55*veh.big;stack(carried,P.x-Math.sin(P.ry)*b,.68*veh.big,P.z-Math.cos(P.ry)*b,P.ry,0,96,true)}else stack(carried,P.x-Math.sin(P.ry)*.65,1+(reducedMotion.matches?0:.16*Math.sin(bagBounce*Math.PI/.17)),P.z-Math.cos(P.ry)*.65,P.ry,P.sp,64);
@@ -1991,9 +2131,11 @@ function draw(dt){if(island)return visitFrame(dt);for(const k in batch)batch[k].
  crate.visible=!!chest;if(chest){crate.position.set(chest.x,Math.abs(Math.sin(time*3))*.35,chest.z);crate.rotation.y=time}
  sugT-=dt;if(sugT<=0){sugT=.16;sug=suggest();goalText()}
  startLabels();drawGuidance();
- nature.draw(time,lightPhase());life.draw(dt,!!photo);drawTags();sky.draw(time,viewWeather());drawTrail();drawWater();drawPower();drawTown();
+ const vt=relax&&S.haven.crew==='rest'?moment:time;
+ nature.draw(vt,lightPhase());
+ Habitat.visitors(put,S,look,pc,vt,lightPhase(),viewWeather().rain,sky.seasonNo(),markets.m1,reducedMotion.matches,homeObj);life.draw(dt,!!photo);drawTags();sky.draw(vt,viewWeather());drawTrail();drawWater();drawPower();drawTown();
  const place=relax||photo?plotAt(look.x,look.z):plotAt(P.x,P.z),phase=lightPhase();
- audio.outdoors(time,['beach','harbor','villas','glassland','saltland','pearlbay','pierland','cargoland'].includes(place),phase>.715&&phase<.937,viewWeather().rain);
+ atmosphere(dt,'farm');audio.outdoors(vt,['beach','harbor','villas','glassland','saltland','pearlbay','pierland','cargoland'].includes(place),phase>.715&&phase<.937,viewWeather().rain);
  for(const k in batch){const m=batch[k],n=m.count;m.visible=n>0;if(n){m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,n*16);m.instanceMatrix.needsUpdate=true}}
  R.render(scene,cam)}
 
@@ -2038,24 +2180,33 @@ function guidePics(){
  }
  for(const k in ORNAMENTS)snap('decor_'+k,mesh(ORNAMENTS[k][1]),.48)
 }
-function logWildlife(){
- const fresh=[];
+function logWildlife(img){
+ const fresh=[];let closest=null,best=1.18;
  for(const [key,[name]] of Object.entries(GUIDE_BOOK)){
-  if(S.album.includes(key))continue;
   const b=batch[key];
   for(let i=0;i<b.count;i++){
    b.getMatrixAt(i,M4);V3.setFromMatrixPosition(M4).project(cam);
-   if(V3.z<1&&V3.z>0&&Math.abs(V3.x)<.98&&Math.abs(V3.y)<.98){
-    S.album.push(key);fresh.push(name);break
+   const d=hyp(V3.x,V3.y*1.16);
+   if(V3.z<1&&V3.z>0&&Math.abs(V3.x)<.92&&Math.abs(V3.y)<.76&&d<best){
+    closest={key,name};best=d
    }
   }
  }
- if(fresh.length)save();
+ if(closest){
+  const {key,name}=closest;
+  if(!S.album.includes(key)){S.album.push(key);fresh.push(name)}
+  const thumb=document.createElement('canvas');thumb.width=132;thumb.height=132;
+  const m=Math.min(img.width,img.height);thumb.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,132,132);
+  const data=thumb.toDataURL('image/jpeg',.62);
+  if(data.length<24000){S.haven.photos.unshift(data);S.haven.photos.length=Math.min(6,S.haven.photos.length)}
+  Haven.earn(S);save();
+  if(!fresh.length)return 'Postcard saved · '+name
+ }
  return fresh.length>2?fresh.length+' new animals in your field guide':fresh.length?'New in your field guide · '+fresh.join(', '):''
 }
 function leaveVisit(){
  if(!island)return;
- island.dispose();island=null;joyEnd();for(const k in keys)delete keys[k];
+ island.dispose();island=null;Haven.earn(S,status45);joyEnd();for(const k in keys)delete keys[k];
  document.body.classList.remove('visiting');$('visit').hidden=true;
  $('palette').replaceChildren();$('changeView').onclick=null;
  R.shadowMap.needsUpdate=true;prev=0;save();draw(.1);hud(0)
@@ -2063,15 +2214,18 @@ function leaveVisit(){
 $('leave').onclick=leaveVisit;
 function startIslandVisit(type,theme){
  closeSheet();
- const a=island=littleIsland(R,type,theme,S,models,pose,turn,sfx,touchPulse,reducedMotion.matches);
+ const a=island=Haven.tasks[type]?createPastime(type,S,audio,touchPulse,save,status45,reducedMotion.matches):
+  littleIsland(R,type,theme,S,models,pose,turn,sfx,touchPulse,reducedMotion.matches);
  document.body.classList.add('visiting');$('visit').hidden=false;
  const title=$('visitTitle'),tool=$('changeView'),hint=$('visitHint'),bar=$('palette');
  bar.hidden=true;tool.hidden=false;hint.hidden=false;visitTime=0;
+ if(Haven.tasks[type]){prev=0;a.draw(0);return}
  if(type==='garden'){
   title.textContent='My garden';tool.textContent='View';
   hint.textContent='Choose a decoration, then tap a circle';
   bar.hidden=false;bar.replaceChildren();
   for(const k of [...Object.keys(ORNAMENTS),'']){
+   if(Haven.locked(S,k))continue;
    const b=document.createElement('button'),img=new Image();
    if(k){img.src=pics['decor_'+k].url;img.alt='';b.append(img)}
    else b.append('×');
@@ -2088,7 +2242,8 @@ function startIslandVisit(type,theme){
    const edit=a.toggle();bar.hidden=hint.hidden=!edit;tool.textContent=edit?'View':'Edit'
   }
  }else if(type==='harvest'){
-  tool.hidden=true;title.textContent='Endless harvest';
+  title.textContent='Endless harvest';tool.textContent='Switch';
+  tool.onclick=()=>{const modes=['pine','fruit','gems','mix','trail'];a.change(modes[(modes.indexOf(a.theme)+1)%modes.length]);visitTime=0;hint.textContent=a.label};
   hint.textContent='Drag to run · No bag limit';
  }else{
   title.textContent=type==='train'?'Garden railway':'Sunset sail';
@@ -2102,9 +2257,10 @@ function visitFrame(dt){
  const a=island;visitTime+=dt;
  if(a.type==='harvest'){
   set($('visitTitle'),a.count+' harvested');
-  if(visitTime>4)set($('visitHint'),flowerCount()===24?'Home is in full bloom':(16-S.garden%16)+' to the next flower at home');
+  if(a.theme==='trail')set($('visitHint'),a.label+' · follow the stream');
+  else if(visitTime>4)set($('visitHint'),flowerCount()===24?'Home is in full bloom':(16-S.garden%16)+' to the next flower at home');
  }
- audio.outdoors(time+visitTime,true,false,0);
+ atmosphere(dt,a.type);audio.outdoors(time+visitTime,['sail','train','fish','clean'].includes(a.type),a.type==='room',a.type==='room'?.6:0);
  a.draw(dt)
 }
 function reviewFarm(data){
@@ -2128,11 +2284,11 @@ function reviewFarm(data){
 function valleyPage(page){
  sectionPage=page;tab='valley';openSheet()
 }
-$('valley').onclick=()=>valleyPage('main');
+$('valley').onclick=()=>valleyPage('main');$('droneRules').onclick=()=>valleyPage('auto');
 function drawValley(){
  const page=sectionPage,box=$('list');
- $('tabs').hidden=true;box.replaceChildren();
- set($('heading'),({main:'Valley',harvest:'Endless harvest',scenic:'Journeys',book:'Field guide',transfer:'Move a save',calm:'Relax'})[page]);
+ $('tabs').hidden=true;box.replaceChildren();$('sheet').dataset.valley=page;
+ set($('heading'),({main:'Valley',harvest:'Endless harvest',scenic:'Journeys',book:'Field guide',transfer:'Saves',calm:'Relax',gardenMix:'Sound garden',auto:'Smart drone',play:'Pastimes',rewards:'Keepsakes',ambience:'Scenes'})[page]);
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e};
  const card=(id,pic,title,info,fn)=>{
   const b=el('button'),image=new Image(),d=el('span');
@@ -2143,15 +2299,24 @@ function drawValley(){
   const back=el('button','‹ Valley');back.className='valleyBack';back.onclick=()=>valleyPage('main');box.append(back)
  }
  const note=t=>{const p=el('p',t);p.className='valleyNote';box.append(p)};
+ Haven.day(S);Haven.earn(S);
  if(page==='main'){
   card('harvest','n_pine','Endless harvest','Keep gathering without filling your bag',()=>valleyPage('harvest'));
+  card('play','a_fish','Pastimes & home','Fishing, mowing, snow, aquarium and more',()=>valleyPage('play'));
   card('garden','decor_arch','My garden',S.decor.filter(Boolean).length+' of 9 spots planted · Decorate freely',()=>startIslandVisit('garden'));
+  card('gardenMix','decor_chime','Sound garden','Mix nature sounds and save layouts',()=>valleyPage('gardenMix'));
   card('scenic','train','Scenic journeys','Ride the railway or sail at sunset',()=>valleyPage('scenic'));
   card('book','guide_rabbit','Wildlife field guide',S.album.length+' of '+Object.keys(GUIDE_BOOK).length+' photographed',()=>valleyPage('book'));
   card('calm','decor_pond','Relax','Choose a spot, light and soundscape',()=>valleyPage('calm'));
-  card('transfer','pack','Move a save','Back up or bring your farm to a new phone',()=>valleyPage('transfer'))
+  card('auto','v1','Smart drone','Protect building supplies and send surplus',()=>valleyPage('auto'));
+  card('rewards','award','Keepsakes','Daily visitor, collections and cosmetic rewards',()=>valleyPage('rewards'));
+  card('transfer','pack','Saves & transfer','Save Now, restore or move your farm',()=>valleyPage('transfer'))
  }else if(page==='book'){
   card('photo','guide_robin','Take a photo','Capture animals in the frame to add them here',photoOn);
+  if(S.haven.photos.length){
+   const strip=el('div');strip.className='photoStrip';for(const src of S.haven.photos){const img=new Image();img.src=src;img.alt='Saved wildlife photo';strip.append(img)}box.append(strip)
+  }
+  note('Photograph a subject near the centre. Your six latest wildlife postcards travel with your save.');
   const wall=el('section');wall.className='guideCards';box.append(wall);
   for(const [id,[name,where]] of Object.entries(GUIDE_BOOK)){
    const got=S.album.includes(id),cell=el('div'),icon=new Image();
@@ -2160,10 +2325,22 @@ function drawValley(){
   }
  }else if(page==='scenic'){
   note('Ride as long as you like. Your decorations travel with you. The farm pauses while you’re away.');
+  card('flyover','n_maple','Valley flyover','Glide over the lands you own',()=>{
+   relaxOn();
+   const route=[],keys=Object.keys(PLOTS).filter(k=>S.own[k]);
+   let x=P.x,z=P.z;
+   while(keys.length){
+    const dist=k=>{const [a,b]=pc(k);return hyp(x-a,z-b)};
+    keys.sort((a,b)=>dist(a)-dist(b));
+    [x,z]=pc(keys.shift());route.push([x+4,z-3],[x-5,z+5])
+   }
+   relax.pan=false;relax.tour=route;relax.x=look.x;relax.z=look.z;relax.seq=0;relax.d=0
+  });
   card('train','train','Garden railway','A flower train circles your garden',()=>startIslandVisit('train'));
   card('sail','r_boat','Sunset sail','Watch for dolphins on the lagoon',()=>startIslandVisit('sail'))
  }else if(page==='harvest'){
   note('Run through the grove. Everything grows back in seconds. Grow flowers at home without changing your cash or bag.');
+  card('trail','bridge','Woodland trail','Follow a stream from pine to crystals',()=>startIslandVisit('harvest','trail'));
   card('pine','n_pine','Pine grove','Soft cracks and falling needles',()=>startIslandVisit('harvest','pine'));
   card('fruit','n_appletree','Apple orchard','Soft pops and rustling leaves',()=>startIslandVisit('harvest','fruit'));
   card('gems','n_crystal','Crystal garden','Gentle chimes and glints',()=>startIslandVisit('harvest','gems'));
@@ -2171,26 +2348,50 @@ function drawValley(){
   note(S.endless.toLocaleString()+' gathered · '+flowerCount()+' of 24 flowers at home')
  }else if(page==='calm'){
   card('watch','decor_pond','Start Relax','Drag to stay in one place. Tap to come back.',()=>{
-   const id=$('relaxPlace').value;relaxOn();
-   if(id){const [x,z]=pc(id);Object.assign(look,{x,z});relax.t=Infinity}
+   startCalm()
   });
   const place=el('label','Starting view'),sel=el('select');place.className='pref';sel.id='relaxPlace';
   sel.add(new Option('Here',''));
   for(const k in PLOTS)if(S.own[k])sel.add(new Option(PLOTS[k].n,k));
-  place.append(sel);
+  sel.value=S.own[S.haven.place]?S.haven.place:'';sel.onchange=()=>{S.haven.place=sel.value;save()};place.append(sel);
+  card('ambience','decor_moon','Saved scenes','Rainy cottage, ocean sunset and more',()=>valleyPage('ambience'));
   box.append(place,preference('mix','Soundscape'),preference('still','Camera'),preference('light','Light'),preference('weather','Weather'),preference('zoom','View'));
+  const h=S.haven;
+  box.append(Haven.select('Slow pan',h.drift,[[0,'Off'],[1,'On']],v=>{h.drift=+v;save()},'drift'),
+    Haven.select('Session',h.minutes,[[0,'No timer'],[5,'5 min'],[10,'10 min'],[20,'20 min']],v=>{h.minutes=+v;save()},'minutes'),
+    Haven.select('Farm progress',h.crew,[['normal','Work in Relax'],['work','Always work'],['rest','Rest on visits']],v=>{h.crew=v;save()},'visitWork'));
+  note('Always work keeps your crew busy in every activity. Rest on visits pauses the farm in Relax and on the island.');
   card('settings','h_cap','All settings','Fine-tune volumes, controls and performance',()=>{tab='sound';openSheet()})
- }else if(page==='transfer'){
+ }else if(page==='auto')droneRules(box,note);
+ else if(page==='transfer'){
   let backup;try{backup=localStorage.getItem(snapshotsKey)}catch(_){}
-  save();FarmTransfer.view(box,FarmTransfer.encode(S),padById,backup,reviewFarm)
- }
+  save();FarmTransfer.view(box,FarmTransfer.encode(S),padById,backup,reviewFarm);
+  Haven.stamp(box,{S,KEY,save:saveNow,review:reviewFarm,toast:status45})
+ }else Haven.page(page,box,card,note,{S,open:valleyPage,save,toast:status45,audio,calm:startCalm,go:k=>startIslandVisit(k)})
  box.scrollTop=0
 }
 
 let relax=null;
-function relaxOn(){if(relax||!$('dlg').hidden)return;closeSheet();focus=null;relax={x:look.x,z:look.z,t:S.comfort.still||reducedMotion.matches?Infinity:0,v:0,w:null};document.body.classList.add('relax');joyEnd()}
-function relaxOff(){if(!relax)return;relax=null;document.body.classList.remove('relax');look.x=P.x;look.z=P.z;joyEnd();for(const k in keys)delete keys[k]}
+function relaxOn(){if(relax||!$('dlg').hidden)return;closeSheet();focus=null;relax={remaining:S.haven.minutes*60,elapsed:0,pan:!!S.haven.drift&&!reducedMotion.matches,x:look.x,z:look.z,t:S.comfort.still||reducedMotion.matches?Infinity:0,v:0,w:null};document.body.classList.add('relax');joyEnd()}
+function relaxOff(){if(!relax)return;relax=null;audio.fade();document.body.classList.remove('relax');look.x=P.x;look.z=P.z;joyEnd();for(const k in keys)delete keys[k]}
 function relaxStep(dt){
+ relax.elapsed+=dt;
+ if(relax.remaining>0){
+  relax.remaining-=dt;
+  if(relax.remaining<=0){relaxOff();status45('Relax session complete');return}
+  if(relax.remaining<6)audio.fade(relax.remaining/6)
+ }
+ if(relax.tour){
+  const [x,z]=relax.tour[relax.seq],dx=x-relax.x,dz=z-relax.z;
+  relax.d=Math.min(1,relax.d+dt/Math.max(7,hyp(dx,dz)*.51));
+  const k=relax.d*relax.d*(3-2*relax.d);
+  look.x=relax.x+dx*k;look.z=relax.z+dz*k;
+  if(relax.d>=1){relax.x=x;relax.z=z;relax.d=0;relax.seq=(relax.seq+1)%relax.tour.length}
+  return
+ }
+ if(relax.pan){
+  const a=relax.elapsed*.145;look.x=relax.x+Math.sin(a)*3.25;look.z=relax.z+(Math.cos(a)-1)*1.76;return
+ }
  if((relax.t-=dt)<=0){
   relax.t=rnd(14,22);relax.v=0;
   // Someone nearby who is at work, so the view never races over the whole map.
@@ -2202,6 +2403,7 @@ function relaxStep(dt){
  relax.v=Math.min(relax.v+dt*1.2,3.4,d*.6);look.x+=x/d*Math.min(d,relax.v*dt);look.z+=z/d*Math.min(d,relax.v*dt);
 }
 function relaxDrag(px,py){
+ relax.pan=false;relax.tour=null;
  const k=camD/Hh*.85,c=Math.cos(YAW),s=Math.sin(YAW),a=-px*k,b=-py*k*1.35,x=look.x+a*c+b*s,z=look.z+b*c-a*s;
  if(plotAt(x,look.z))look.x=x;if(plotAt(look.x,z))look.z=z;relax.w=null;relax.t=Infinity;
 }
@@ -2236,7 +2438,7 @@ function takePhoto(){
  const land=PLOTS[Object.keys(PLOTS).filter(k=>S.own[k]).sort((a,b)=>{const d=q=>{const[u,v]=pc(q);return hyp((u-look.x)/PW,(v-look.z)/PD)};return d(a)-d(b)})[0]].n,name=S.co.name||document.title;
  x.fillStyle='#4a2c17';x.textBaseline='middle';const y=sh+m+foot/2;let f=Math.round(m*1.5);do x.font='800 '+f+'px Baloo';while(x.measureText(land+'     '+name).width>sw-(S.brand?foot:0)&&--f>10);x.fillText(land,m,y);x.textAlign='right';x.fillStyle='#8a6a50';x.fillText(name,c.width-m-(S.brand?foot:0),y);
  if(S.brand)x.drawImage(logoCanvas(S.brand,256),c.width-m-foot*.86,sh+m+foot*.07,foot*.86,foot*.86);
- shotUrl=c.toDataURL('image/jpeg',.92);const s=$('shot');s.querySelector('img').src=shotUrl;s.querySelector('p').textContent=logWildlife();$('ssave').disabled=false;s.hidden=false;sfx('shutter');stat('photos');if(S.stat.photos==1)news.tell('photo',{l:land});$('ssave').focus()}
+ shotUrl=c.toDataURL('image/jpeg',.92);const s=$('shot');s.querySelector('img').src=shotUrl;s.querySelector('p').textContent=logWildlife(c);$('ssave').disabled=false;s.hidden=false;sfx('shutter');stat('photos');if(S.stat.photos==1)news.tell('photo',{l:land});$('ssave').focus()}
 function closeShot(){$('shot').hidden=true;shotUrl='';$('shot').querySelector('img').removeAttribute('src')}
 const shotName=()=>'shuttumaniyude-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.jpg';
 // On the phone the app saves to the gallery and opens the share list. In a browser the picture is downloaded.
@@ -2336,7 +2538,7 @@ const upCost=k=>Math.ceil(UPS[k][2]*Math.pow(UPS[k][3],up(k)));
 const nextLook=l=>{const n=LOOK_LEVELS.find(v=>v>l+1);return n?'. New look at Lv. '+n:''};
 const stCost=k=>{return Math.ceil((PRICE0[k]||padById[k].cost)*.3*Math.pow(1.55,stations[k].s.l))};
 // A building upgrade costs money and materials.
-const needs=(id,l,r)=>{if(r.c===null)return r;const m=matsFor(id,l),f=r.f;return{...r,m,f:()=>{payMats(m);f()}}};
+const needs=(id,l,r)=>{r.land=padById[id]?.plot||'home';if(r.c===null)return r;const m=matsFor(id,l),f=r.f;return{...r,m,f:()=>{payMats(m);f()}}};
 function marketRow(k){const m=markets[k],l=mkL(k),d=MARKETS[k],q=OWN_LOOK[k];if(!m)return null;
  return needs(k,l,{pic:q?q[0]+lookOf(l):'bikes',n:d.n,d:k=='m9'?'Riders carry 2 more to the main town':k=='m12'?'Vans and trucks carry 8% more to the main town'+nextLook(l):k=='m27'?'The train carries '+trainCap()+' goods to the main town. Adds 8%'+nextLook(l):k=='m31'?'The ship carries '+shipCap()+' goods to the world market and sails when it is full. Goods sell for 3% more overseas'+nextLook(l):(k=='m8'?S.rooms.filter(q=>q.s==1).length+' of '+S.rooms.length+' rooms taken. Meals and rooms earn 12% more':k=='m10'?'Bread, cakes and warm dishes sell for 12% more':k=='m11'?'Clothes sell for 12% more':k=='m14'?'Grain, flour, fruit and vegetables sell for 12% more':k=='m15'?'Furniture and baskets sell for 12% more':k=='m16'?'Gold, rings and crystals sell for 12% more':k=='m13'?'Ice cream sells for 12% more here':k=='m17'?'Fresh vegetables sell for 12% more':k=='m18'?'Pickles, sauces, chips and spices sell for 12% more':k=='m19'?'Stone, sand, bricks and pots sell for 12% more':k=='m20'?'Fresh fruit and juices sell for 12% more':k=='m21'?'Sweets, sugar and jam sell for 12% more':k=='m22'?'Tea and coffee sell for 12% more':k=='m23'?'Roses and lavender sell for 12% more':k=='m24'?'Soap, perfume, candles and glass sell for 12% more':k=='m25'?'Furniture, maple and birch sell for 12% more':k=='m26'?'Gifts, books, toys, kites and paper sell for 12% more':k=='m28'?'Tuna, oysters, salt and canned tuna sell for 12% more':k=='m29'?'Pearls and necklaces sell for 12% more':k=='m30'?'Seafood dishes sell for 12% more':k=='m32'?'Marshmallows, pies and lanterns sell for 12% more':'Eggs sell for 12% more')+nextLook(l)+(k=='m8'&&ROOMS[lookOf(l)+1]>ROOMS[lookOf(l)]?' and '+ROOMS[lookOf(l)+1]+' rooms':''),l,c:l>=MAXL?null:Math.ceil(d.up*Math.pow(1.5,l)),f:()=>{S.mk[k]=l+1;stat('ups');if(q)levelUp(m.body,{x:m.cx,z:m.cz,w:6,d:4,h:3.8},l,l+1,()=>marketFront(m),d.n,q[0]+lookOf(l+1));else{pop(m.body,.4,.9);confetti(m.cx,m.cz,12)}}})}
 function buildRow(k){const o=builds[k],l=mkL(k),d=BUILDS[k];if(!o)return null;
@@ -2448,6 +2650,7 @@ function filterRows(rows){
   if(currentSection&&group!==currentSection)continue;
   if(query&&!(row.n+' '+group+' '+row.d).toLowerCase().includes(query))continue;
   if(mode==='star'&&!S.pins.includes(row.pin))continue;
+  if(mode==='near'&&tab==='farm'&&(row.land||'home')!==(plotAt(P.x,P.z)||'home'))continue;
   const available=can(row);
   if(mode==='next'&&!available)continue;
   if(available)count++;
@@ -2480,7 +2683,12 @@ function renderSheet(){
  if(tab==='valley')return drawValley();
  if(tab==='drone'){$('tabs').hidden=true;set($('heading'),'Drone Sell');return showPickup()}
  const paper=tab in PAPERS,shownTabs=paper?Object.fromEntries(Object.entries(PAPERS).filter(([k])=>k!='report'||S.own.hq)):TABS;set($('heading'),({news:'News',social:'News',people:'People',report:'Company report',map:'Map',sound:'Settings',brand:'Your brand',stock:'Storage',shop:'Shop',goals:'Goals'})[tab]||'Upgrades');const T0=$('tabs');T0.hidden=tab=='sound'||tab=='brand';T0.replaceChildren(...Object.keys(shownTabs).map(k=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',k==tab);b.append(tabIcon(k),shownTabs[k]);if(!paper&&k!=tab&&rowsFor(k).some(can))b.append(document.createElement('i'));b.onclick=()=>{tab=k;sure=0;renderSheet();$('list').scrollTop=0};return b}));
- set($('scash'),fmt(S.cash));if(tab=='map')return drawMap();if(tab=='sound')return drawSound();if(tab=='brand')return drawBrand();if(tab=='news')return news.drawPaper($('list'),pics,save);if(tab=='report')return news.drawReport($('list'),pics,reportData());if(tab=='social')return news.drawSocial($('list'),pics);if(tab=='people')return drawPeople($('list'),teamList(),homesText());$('list').replaceChildren(...filterRows(rowsFor(tab)).map(r=>{if(r.h){const h=document.createElement('h3');h.textContent=r.h;return h}
+ set($('scash'),fmt(S.cash));if(tab=='map')return drawMap();if(tab=='sound')return drawSound();if(tab=='brand')return drawBrand();if(tab=='news')return news.drawPaper($('list'),pics,save);if(tab=='report')return news.drawReport($('list'),pics,reportData());if(tab=='social')return news.drawSocial($('list'),pics);if(tab=='people')return drawPeople($('list'),teamList(),homesText());$('list').replaceChildren(...filterRows(rowsFor(tab)).map(r=>{if(r.h){const h=document.createElement('h3');h.textContent=r.h;
+   if(['farm','you'].includes(tab)){h.tabIndex=0;h.className='fold';h.setAttribute('role','button');h.setAttribute('aria-expanded','true');
+    h.onclick=()=>{const fold=h.getAttribute('aria-expanded')==='true';h.setAttribute('aria-expanded',!fold);
+     for(let e=h.nextElementSibling;e&&e.tagName!=='H3';e=e.nextElementSibling)e.hidden=fold};
+    h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click()}}}
+   return h}
   const e=document.createElement('div');e.className=can(r)?'row available':'row';const i=new Image;i.src=pics[r.pic].url;i.alt='';const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=r.n;if(r.l!==undefined){const level=document.createElement('small');level.textContent='Lv. '+(r.l+1);b.append(level)}s.textContent=r.d;d.append(b,s);
   if(r.bar!==undefined){const q=document.createElement('div');q.className='bar';q.innerHTML='<i style="width:'+r.bar*100+'%"></i>';d.append(q)}
   if(r.m){const q=document.createElement('div');q.className='mats';for(const k in r.m){const c=document.createElement('em'),p=new Image,h=stockOf(k)+bagN(k);p.src=pics[k].url;p.alt='';if(h<r.m[k])c.className='lack';c.append(p,Math.min(h,r.m[k])+' / '+r.m[k]+' '+many(k));q.append(c)}d.append(q)}e.append(i,d);if(r.info)return e;
@@ -2516,6 +2724,7 @@ const COMFORT={
  buzz:[[0,'Off'],[1,'Gentle'],[2,'Frequent']]
 };
 function applyComfort(){
+ audio.settings(S.haven);
  const c=S.comfort;
  audio.preset(c.mix||'custom');
  document.body.classList.toggle('minimal',!!c.quiet);
@@ -2560,7 +2769,8 @@ function viewSettings(){
  if(self.AndroidPhoto?.pulse||navigator.vibrate)game.push(preference('buzz','Touch feedback'));
  group('Play',...game);
  group('Relax & photo',preference('still','Relax camera'),preference('light','Light'),preference('weather','Weather'));
- return box;
+ box.append(Haven.select('While moving',S.haven.hide,[[0,'Show controls'],[1,'Hide clutter']],v=>{S.haven.hide=+v;save()}));
+ Haven.audioPanel(box,S,audio,save);return box;
 }
 function drawSound(){
  const top=document.createElement('div'),t=document.createElement('div'),n=document.createElement('b'),h=document.createElement('span'),b=document.createElement('button');
@@ -2618,7 +2828,27 @@ function drawMap(){
   b.onclick=()=>{const[x,z]=pc(id);P.x=S.px=x;P.z=S.pz=z;P.sw=0;look.x=x;look.z=z;if(S.ride){S.vx=x;S.vz=z}dwell=0;confetti(x,z,14);sfx('up');closeSheet()};
   m.append(b);
  }
- const box=document.createElement('div');box.className='mapbox';box.append(m);l.replaceChildren(h,box);
+ const box=document.createElement('div');box.className='mapbox';box.append(m);
+ const ways=document.createElement('div'),filter=document.createElement('select'),jump=document.createElement('select');
+ ways.id='mapWays';filter.setAttribute('aria-label','Land type');jump.setAttribute('aria-label','Quick travel');
+ const fav=S.haven.fav;
+ for(const label of ['All lands','Favourites','Forests','Waterfront','Farms','Town'])filter.add(new Option(label,label));
+ const category=id=>['home','oak','orchard','deep','jungle','mapleland','birchland','snow'].includes(id)?'Forests':
+ ['beach','villas','pierland','harbor','saltland','pearlbay','cargoland','glassland'].includes(id)?'Waterfront':
+ Object.values(FIELDS).some(d=>d.plot===id)?'Farms':'Town';
+ const update=()=>{
+  jump.replaceChildren(new Option('Quick travel',''));
+  plots.forEach((id,i)=>{
+   const match=filter.value==='All lands'||(filter.value==='Favourites'?fav.includes(id):filter.value===category(id));
+   m.children[i].style.opacity=match?'1':'.32';
+   if(match&&S.own[id]&&id!==here)jump.add(new Option((fav.includes(id)?'★ ':'')+PLOTS[id].n,id))
+  })
+ };
+ filter.onchange=update;jump.onchange=()=>{if(jump.value)m.children[plots.indexOf(jump.value)].click()};update();
+ const star=Haven.button(fav.includes(here)?'★':'☆',()=>{if(!here)return;
+  const i=fav.indexOf(here);if(i>=0)fav.splice(i,1);else fav.push(here);star.textContent=fav.includes(here)?'★':'☆';save();update()
+ });star.setAttribute('aria-label','Favourite current land');
+ ways.append(filter,jump,star);l.replaceChildren(h,ways,box);
  centerMap();
 }
 function centerMap(){
@@ -2632,7 +2862,7 @@ $('bag').onclick=()=>{if(!airTrip){tab='drone';openSheet()}};
 $('sto').onclick=()=>{tab='stock';openSheet()};
 $('mapb').onclick=()=>{tab='map';openSheet()};
 $('newsb').onclick=()=>{tab='news';openSheet()};
-function openSheet(){if(!$('dlg').hidden)return;$('findUpgrade').value='';$('priority').value='';currentSection='';readyOnly=false;$('sheet').hidden=false;joyEnd();for(const k in keys)delete keys[k];renderSheet();$('list').scrollTop=0;$('list').focus({preventScroll:true})}
+function openSheet(){$('savedToast').hidden=true;if(!$('dlg').hidden)return;$('findUpgrade').value='';$('priority').value='';currentSection='';readyOnly=false;$('sheet').hidden=false;joyEnd();for(const k in keys)delete keys[k];renderSheet();$('list').scrollTop=0;$('list').focus({preventScroll:true})}
 function closeSheet(){if(tab=='brand'){tab='farm';sketch=null}$('sheet').hidden=true;sure=0;sugT=nextBadgeTime=0;save()}
 $('up').onclick=()=>{if(tab!='farm'&&tab!='you')tab='you';openSheet()};$('x').onclick=closeSheet;$('sheet').onclick=e=>{if(e.target==$('sheet'))closeSheet()};
 $('hop').onclick=()=>{if(!S.ride)return;S.ride=0;const a=P.ry+H;S.vx=P.x;S.vz=P.z;P.x+=Math.sin(a)*2.2;P.z+=Math.cos(a)*2.2;if(!plotAt(P.x,P.z)){P.x=S.vx-Math.sin(a)*2.2;P.z=S.vz-Math.cos(a)*2.2}P.cool=1.2;$('hop').blur()};
@@ -2642,9 +2872,23 @@ function dialog(h,p,ok,f,alt,g,extra){const d=$('dlg');d.hidden=false;d.querySel
 
 // ---------- Saving and starting ----------
 let warnedAboutSave=false;
+let toastTimer;
+function status45(label){
+ const out=$('savedToast');out.hidden=false;out.textContent=label;clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>out.hidden=true,2600)
+}
+function saveNow(){
+ if(!save()){status45('Could not save here. Use Valley → Saves → Save file.');return false}
+ try{
+  if(!Haven.checkpoint(KEY,S))throw Error();
+  status45('✓ Saved on this device · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+  sfx('catch');return true
+ }catch(_){status45('Progress saved. No room for another restore point.');return false}
+}
+$('saveNow').onclick=$('visitSave').onclick=saveNow;
 function save(){
  S.at=Date.now();S.px=P.x;S.pz=P.z;S.boost=Math.max(0,boost);
- try{localStorage.setItem(KEY,JSON.stringify(S))}
+ try{localStorage.setItem(KEY,JSON.stringify(S));warnedAboutSave=false;return true}
  catch(e){
   if(!warnedAboutSave)banner('Could not save progress');
   warnedAboutSave=true;
@@ -2652,6 +2896,7 @@ function save(){
 }
 function addPets(){for(const k in PETS)if(S.pets[k]&&!pets.find(p=>p.id==k)){const m=mesh(ANIMAL_ART[k]);m.scale.setScalar(1.15);scene.add(m);pets.push({id:k,m,x:P.x,z:P.z-1,ry:0,w:0})}}
 function rebuild(){
+ Haven.day(S);Haven.earn(S);lastAuto=0;
  airTrip=null;setDroneBusy(false);notifiedPad='';traces.length=0;nextStepSound=0;lastPulse=-1;
  applyComfort();
  for(const k in wilds)dropWild(wilds[k]);wilds={};works=[];focus=null;homeObj=null;
@@ -2704,6 +2949,7 @@ function load(d){
  if(Array.isArray(d.comfort?.manual)&&d.comfort.manual.length===3&&d.comfort.manual.every(Number.isFinite))s.comfort.manual=d.comfort.manual.map(v=>clamp(v,0,1));
  if(Array.isArray(d.pins))s.pins=[...new Set(d.pins.filter(v=>typeof v==='string'&&v.length<=160))].slice(0,500);
  s.garden=clamp(d.garden|0,0,1e8);
+ s.haven=Haven.read(d.haven);if(!Object.prototype.hasOwnProperty.call(padById,s.haven.project))s.haven.project='';
  s.endless=clamp(d.endless|0,0,1e9);
  if(Array.isArray(d.album))s.album=Object.keys(GUIDE_BOOK).filter(id=>d.album.includes(id));
  if(Array.isArray(d.decor)&&d.decor.length===9)s.decor=d.decor.map(id=>typeof id==='string'&&Object.hasOwnProperty.call(ORNAMENTS,id)?id:'');
@@ -2880,6 +3126,7 @@ function frame(t){
  const covered=!$('sheet').hidden||!$('dlg').hidden||!$('shot').hidden;
  coveredTime+=dt;
  if(!covered||coveredTime>=1/15){
+   document.body.classList.toggle('autoQuiet',!!(S.haven.hide&&P.sp>.1&&!island));
   draw(Math.min(coveredTime,.12));drawFl(coveredTime);hud(coveredTime);coveredTime=0;
  }
  saveT+=dt;
@@ -2902,7 +3149,7 @@ async function start(){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  try{audio.prepare()}catch(e){console.warn('Audio preload unavailable',e)}
  makePics();size();
- addEventListener('resize',()=>{size();if(!$('sheet').hidden&&tab==='map')centerMap()});rebuild();shown=S.cash;
+ addEventListener('resize',()=>{size();if(!$('sheet').hidden&&tab==='map')centerMap();if(self.__hold)draw(.01)});rebuild();shown=S.cash;
  draw(.1);hud(0);awayIncome();
  if(S.back>0){const v=fmt(S.back);setTimeout(()=>ticker('New prices for sheep, cotton and goats: '+v+' came back to you'),4000)}delete S.back;
  $('load').remove();
@@ -2921,7 +3168,7 @@ async function start(){
  };
  requestAnimationFrame(frame);
 }
-self.GAME={get island(){return island},life,leading,tourPlan,isDark,get lead(){return lead},get photo(){return photo},photoOn,photoOff,photoSet,photoPan,takePhoto,get shot(){return shotUrl},shipCap,boatCap,setBrand,powered,trainCap,get relax(){return relax},relaxOn,relaxOff,look,get news(){return news},get works(){return works},get builds(){return builds},teamList,get focus(){return focus},get wilds(){return wilds},levelUp,get S(){return S},P,step,draw,hud,suggest,pads,get markets(){return markets},get stations(){return stations},get fields(){return fields},get stores(){return stores},get veh(){return veh},get driver(){return driver},hireMore,buyCar,teamOf,get crew(){return crew},get bosses(){return bosses},sky,get guests(){return guests},batch,hireBoss,rowsFor,can,look,rebuild,load,setBot:f=>bot=f,R,scene,acquire,setTime:t=>time=t,fmt,get chest(){return chest},openSheet,setTab:t=>{tab=t;renderSheet()}};
+self.GAME={get island(){return island},life,leading,tourPlan,isDark,get lead(){return lead},get photo(){return photo},photoOn,photoOff,photoSet,photoPan,takePhoto,get shot(){return shotUrl},shipCap,boatCap,setBrand,powered,trainCap,get relax(){return relax},relaxOn,relaxOff,look,get news(){return news},get works(){return works},get builds(){return builds},teamList,get focus(){return focus},get wilds(){return wilds},levelUp,get S(){return S},P,step,draw,hud,suggest,pads,get markets(){return markets},get stations(){return stations},get fields(){return fields},get stores(){return stores},get veh(){return veh},get driver(){return driver},hireMore,buyCar,teamOf,get crew(){return crew},get bosses(){return bosses},sky,get guests(){return guests},batch,hireBoss,rowsFor,can,look,rebuild,load,setBot:f=>bot=f,R,scene,acquire,setTime:t=>{time=t;S.co.clock=Math.floor(S.co.clock/300)*300+t%300},fmt,get chest(){return chest},openSheet,setTab:t=>{tab=t;renderSheet()}};
 
 start().catch(e=>{console.error(e);startupError()});
 }

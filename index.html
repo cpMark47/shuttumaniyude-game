@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="shuttumaniyude">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="haven.css">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -99,13 +100,17 @@
  <div id="target" hidden><svg viewBox="0 0 48 40"><path fill="url(#gold)" d="M4 5l20 8L44 5V17L24 36 4 17z"/><path fill="none" stroke="#fff6af" d="M9 11l15 6 15-6"/></svg></div>
  <div class="hud" id="goal"><div class="medal"><img alt="" id="taskIcon"></div><div><div class="objective"><b id="task"></b><small id="step" hidden></small></div><span id="hint"></span></div></div>
  <button class="hud big" id="goals"><svg><use href="#scroll"/></svg>Goals<span class="badge" id="rewards" hidden></span></button>
+ <button class="hud sq" id="saveNow" aria-label="Save Now"><svg viewBox="0 0 32 32"><path fill="#6ec5bf" d="M4 3h19l6 6v19H4Z"/><path d="M9 3h12v8H9zM9 17h15v11H9z" fill="#fff5d5"/><path d="M17 5v4M12 21h9"/></svg><span>Save</span></button>
  <button class="hud sq" id="valley" aria-label="Valley • Play, relax and transfer saves" title="Valley"><svg><use href="#leaf"/></svg><span>Valley</span></button>
  <button class="hud big" id="hop" hidden>Hop off</button>
  <button class="hud big" id="up"><svg><use href="#arrows"/></svg>Upgrades<span class="badge" id="n" hidden></span></button>
 </div>
+<output id="savedToast" role="status" hidden></output>
+<div id="pastime" hidden><canvas id="studio" aria-label="Activity"></canvas><nav id="studioTools"></nav></div>
 <section id="visit" hidden>
  <div><button id="leave">‹ Farm</button><b id="visitTitle"></b><button id="changeView"></button></div>
  <p id="visitHint"></p>
+ <button id="visitSave" aria-label="Save Now">Save</button>
  <nav id="palette" aria-label="Garden decorations" hidden></nav>
 </section>
 <div id="stick" hidden><i></i></div>
@@ -129,12 +134,13 @@
 <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="heading">
  <header><img src="ranger.svg" alt=""><h2 id="heading">Upgrades</h2><div class="money"><svg><use href="#coin"/></svg><span id="scash"></span></div><button class="sq" id="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
  <div id="tabs" role="tablist"></div>
- <div id="findTools" hidden><input id="findUpgrade" type="search" placeholder="Find upgrades" aria-label="Find upgrades" autocomplete="off"><select id="priority" aria-label="Show upgrades"><option value="">All upgrades</option><option value="star">★ Favourites</option><option value="next">Suggested</option></select></div>
+ <div id="findTools" hidden><input id="findUpgrade" type="search" placeholder="Find upgrades" aria-label="Find upgrades" autocomplete="off"><select id="priority" aria-label="Show upgrades"><option value="">All upgrades</option><option value="star">★ Favourites</option><option value="next">Suggested</option><option value="near">Nearby</option></select></div>
  <div id="filters" hidden><b id="filterTitle" hidden></b><select aria-label="Section" id="section"></select><button id="readyOnly" aria-pressed="false">Can buy</button></div><div id="list" tabindex="-1"></div>
  <section id="droneSheet" hidden>
   <div class="airIntro"><img src="drone.svg" alt=""><div><b>Backpack pickup</b><span>Choose what to sell. The drone comes to you.</span></div></div>
   <div class="airTools"><b id="airCount"></b><button id="airAll"></button></div>
   <div id="airItems" aria-label="Backpack contents"></div>
+  <button id="droneRules" class="hvMini">Smart drone & protected supplies</button>
   <footer><button id="airSend" class="big"><span>Call drone</span><span aria-live="polite"><svg><use href="#coin"/></svg><b id="airTotal"></b></span></button></footer>
  </section>
 </div></div>
@@ -150,5 +156,5 @@ function startupError(){
 addEventListener('error',startupError);
 addEventListener('unhandledrejection',startupError);
 </script>
-<script src="web.js"></script><script src="three.min.js"></script><script src="data.js"></script><script src="art.js"></script><script src="landscape.js"></script><script src="looks.js"></script><script src="customers.js"></script><script src="news.js"></script><script src="fieldSounds.js"></script><script src="foley.js"></script><script src="sound.js"></script><script src="wildlife.js"></script><script src="sky.js"></script><script src="people.js"></script><script src="life.js"></script><script src="island.js"></script><script src="transfer.js"></script><script src="game.js"></script>
+<script src="web.js"></script><script src="three.min.js"></script><script src="data.js"></script><script src="art.js"></script><script src="landscape.js"></script><script src="looks.js"></script><script src="customers.js"></script><script src="news.js"></script><script src="fieldSounds.js"></script><script src="foley.js"></script><script src="sound.js"></script><script src="wildlife.js"></script><script src="sky.js"></script><script src="people.js"></script><script src="life.js"></script><script src="island.js"></script><script src="transfer.js"></script><script src="gardenSounds.js"></script><script src="habitats.js"></script><script src="pastimes.js"></script><script src="haven.js"></script><script src="game.js"></script>
 </body></html>

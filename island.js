@@ -43,14 +43,14 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
  sun.shadow.bias=-.0007;sun.shadow.normalBias=.038;
  scene.add(new T.HemisphereLight(0xfffeff,0xffd6be,1.91),sun,sun.target);
  const {sin,cos,PI,hypot}=Math,TAU=PI*2;
- const groups=new Map(),temp=new T.Object3D();
+ const groups=new Map(),temp=new T.Object3D(),targetColor=new T.Color();
  // Only one draw call per type, even with dozens of animated trees.
  function stamp(key,x,y,z,ry=0,s=1,rx=0,rz=0){
   if(s<.005)return;
   let b=groups.get(key);
   if(!b){
-   const p=key==='marker'?[['b',0xfff6cb,.81,.045,.21],['b',0xfff6cb,.21,.045,.81]]:
-    key==='steam'?[['s',0xfff8ed,.9,.81,.84]]:key.startsWith('take_')?ITEM_ART[key.slice(5)]:ORNAMENTS[key]?.[1]||NODE_ART[key]||models[key];
+   const p=pathParts[key]|| (key==='marker'?[['b',0xfff6cb,.81,.045,.21],['b',0xfff6cb,.21,.045,.81]]:
+    key==='steam'?[['s',0xfff8ed,.9,.81,.84]]:key.startsWith('take_')?ITEM_ART[key.slice(5)]:ORNAMENTS[key]?.[1]||NODE_ART[key]||models[key]);
    b=new T.InstancedMesh(build(p),mat,96);
    b.instanceMatrix.setUsage(T.DynamicDrawUsage);b.frustumCulled=false;b.count=0;
    b.castShadow=!!(ORNAMENTS[key]||NODE_ART[key]);b.receiveShadow=true;
@@ -67,7 +67,7 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
  disc(15.65,-.817,.02,0x60dfcd);const rim=disc(14.63,-.796,.03,0xe1fff2);
  disc(13.6,-.32,.62,0xffd995,14.22);disc(13.05,-.045,.29,0x95d462,13.2);
  const parts=[],trees=[],beds=[],drops=[],walking={x:0,z:1.3,w:0,ry:0,sw:0,sp:0};
- const palette={pine:['pine','log','wood'],fruit:['appletree','apple','fruit'],gems:['crystal','crystal','gem']};
+ const palette={bamboo:['bamboo','bamboo','bamboo'],pine:['pine','log','wood'],fruit:['appletree','apple','fruit'],gems:['crystal','crystal','gem']};
  let elapsed=0,angle=.63,count=0,speed=still?.5:1,foot=0,tot=0,hit=-1,hitTime=0,selected='blooms',editing=true;
  // Low hummocks, a repeating wave line and little groups of wildflowers.
  for(let i=0;i<68;i++){
@@ -106,7 +106,7 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
   for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
    const x=i*2.55+(j%2)*.76,z=j*2.54;
    if(hypot(x,z)>10.25||hypot(x,z-1.3)<1.66)continue;
-   const key=theme==='mix'?['fruit','pine','pine','gems'][trees.length%4]:theme;
+   const key=theme==='mix'||theme==='trail'?['fruit','pine','pine','gems'][trees.length%4]:theme;
    trees.push({x,z,k:palette[key][0],item:palette[key][1],sound:palette[key][2],a:x+z*4,s:.7+.084*sin(x*5+z),cut:-20});
    parts.push(['patch',0x80c556,2.38,.1,2.14,x,-.024,z,0,x]);
   }
@@ -125,7 +125,57 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
   }
   scene.add(engine,car,boat);
  }
- scene.add(mesh(parts,false));
+ const decorMesh=mesh(parts,false);scene.add(decorMesh);
+ // Recycle rows around the walker instead of building an unbounded map.
+ const track=[],moods=['pine','bamboo','fruit','gems'],names={pine:'Pine grove',fruit:'Orchard',gems:'Crystal glade',bamboo:'Bamboo creek',mix:'Mixed woods'};
+ let distance=0;
+ const pathParts={
+  leftBank:[['b',0x8fd44d,25,.12,2.61,-9.22,-.081,0],['b',0xefe1a2,.5,.12,2.62,3.04,-.065,0]],
+  rightBank:[['b',0x91ce4c,24,.12,2.61,18.42,-.081,0],['b',0xefe1aa,.5,.12,2.62,6.5,-.065,0]],
+  river:[['b',0x46c7d6,4,.11,2.61,4.88,-.084,0],['b',0x8ce6ce,.39,.11,2.61,3.44,-.074,0],['b',0x83e5da,.37,.11,2.61,6.18,-.074,0]],
+  reeds:[['d',0x9eae92,.66,.58,.84,0,.08,0],['d',0x759377,.31,.38,.59,.23,.07,.49],
+   ...[-1,0,1].map(i=>['k',0x60a846,.14,.91+i*.17,.1,i*.14,.42,-.22,0,0,i*.25])],
+  boards:[...Array.from({length:8},(_,i)=>['b',i%2?0xae713a:0xe7a754,.48,.14,2.35,3.14+i*.49,.042,0])],
+  trailBud:[['d',0x77c647,.49,.52,.63,0,.11,0],['d',0xffe27e,.28,.25,.29,.17,.42,.18]]
+ };
+ const zone=row=>moods[((Math.floor((-row+5)/12)%4)+4)%4];
+ const updatetree=(b,k)=>{[b.k,b.item,b.sound]=palette[k];b.cut=-30};
+ function change(mode){
+  theme=mode;sun.color.setHex(0xffefcd);distance=0;drops.length=0;walking.x=0;walking.z=1.3;
+  decorMesh.visible=theme!=='trail';track.length=0;
+  if(theme==='trail'){
+   for(let i=-11;i<10;i++)for(let j=0;j<5;j++)track.push({row:i,j,a:i+j*2.4,s:.76+.08*sin(i*5+j),cut:-20});
+   scrollTrail(0)
+  }else trees.forEach((b,i)=>updatetree(b,theme==='mix'?['fruit','pine','pine','gems'][i%4]:theme))
+ }
+ function scrollTrail(dz){
+  distance+=dz;
+  const row=Math.floor(distance/2.6);
+  for(const b of track){
+   let r=b.row;
+   if(r<row-11)r+=21;if(r>=row+10)r-=21;
+   if(!b.k||r!==b.row){b.row=r;updatetree(b,zone(r));b.x=[-6.2,-3.6,-.9,1.58,8.2][b.j]+.42*sin(r+b.j*3)}
+   b.z=r*2.6-distance
+  }
+ }
+ function trailView(){
+  for(let i=0;i<track.length;i+=5){
+   const b=track[i],z=b.z;
+   stamp('leftBank',0,0,z);stamp('rightBank',0,0,z);stamp('river',0,0,z);
+   if(b.row%7===0)stamp('boards',0,0,z);
+   else{
+    stamp('spark',4.8+sin(i),.008,z+.47*cos(elapsed+i),.2,.56);
+    if(i%3===0)stamp('koi',4.8+.75*sin(elapsed+i),-.025,z+.55*cos(elapsed+i),elapsed+i,.86);
+    if(i%2)stamp('reeds',3.1,.02,z+.16,i);
+    else stamp('reeds',6.45,.02,z-.26,i);
+    for(let j=0;j<3;j++)stamp('foam',4+.78*j,-.018,z+1.29-((elapsed*2.6+j*.73)%2.6),j,.59);
+   }
+   stamp('trailBud',2.42,0,z+.9,i);stamp('trailBud',6.96,0,z-.86,-i);
+   stamp('pine',-9,0,z,i,1.16);stamp('maple',-11+sin(i),0,z+1.17,i,1.34);stamp('pine',10.68,0,z,i,1.12);
+   if(Math.abs(b.row)%5===1)stamp('creek',6.78,0,z,-H,.79)
+  }
+ }
+ if(harvest)change(theme);
  let hero;
  if(harvest){
   hero=person(0xdb432f,S.hat);hero.tool=mesh(TOOL_ART);hero.p.B.add(hero.tool);hero.scale.setScalar(1.19);scene.add(hero)
@@ -147,17 +197,27 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
   if(rail&&Math.floor(before*1.76)!==Math.floor(elapsed*1.76))sfx('stepBoard');
   if(voyage&&before%7<1.84&&elapsed%7>=1.84)sfx('splash');
   if(!harvest)return;
-  const [dx,dz]=dir,p=walking;
-  p.x+=dx*dt*11.5;p.z+=dz*dt*11.5;const r=hypot(p.x,p.z);
-  if(r>11.12){p.x*=11.12/r;p.z*=11.12/r}
+  const p=walking,dx=theme==='trail'?dir[0]*cos(.22)-dir[1]*sin(.22):dir[0],dz=theme==='trail'?dir[0]*sin(.22)+dir[1]*cos(.22):dir[1];
+  if(theme==='trail'){
+   const goal=p.x+dx*dt*11.5;
+   p.x=Math.max(-7.8,Math.min(9.3,goal));
+   const next=distance+p.z+dz*dt*11.5;
+   if(p.x>3&&p.x<6.68&&Math.abs(next-Math.round(next/18.2)*18.2)>1.25){if(Math.abs(dx)>.15)p.x=p.x<4.9?3:6.68}
+   if(p.x<=3||p.x>=6.68||Math.abs(next-Math.round(next/18.2)*18.2)<=1.25)scrollTrail(dz*dt*11.5)
+  }else{
+   p.x+=dx*dt*11.5;p.z+=dz*dt*11.5;const r=hypot(p.x,p.z);
+   if(r>11.12){p.x*=11.12/r;p.z*=11.12/r}
+  }
   p.sp=hypot(dx,dz)*9;p.sw=Math.max(0,p.sw-6*dt);
   if(p.sp<.15)return;
   steer(p,Math.atan2(dx,dz),dt,19);
   foot+=dt*p.sp;
   if(foot>2.02){foot=0;sfx('step')}
-  for(const b of trees){
+  for(const b of theme==='trail'?track:trees){
    if(elapsed-b.cut<2.32||hypot(b.x-p.x,b.z-p.z)>1.64)continue;
-   b.cut=elapsed;p.sw=1;count++;S.endless++;S.garden++;
+   b.cut=elapsed;p.sw=1;count++;S.endless++;S.garden++;S.haven.today++;
+   const label=names[theme==='trail'?zone(b.row):b.sound==='fruit'?'fruit':b.sound==='gem'?'gems':'pine'];
+   if(!S.haven.variety.includes(label))S.haven.variety.push(label);
    b.fall=Math.atan2(dx,dz);sfx(b.sound,b.x-p.x);pulse(6);
    drops.push(b);
    if(S.garden%16===0&&S.garden<=384)sfx('bloom')
@@ -171,9 +231,17 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
   for(const b of groups.values())b.count=0;
   if(harvest){
    const d=Math.min(39,Math.max(18,14/aspect))*S.comfort.zoom;
-   cam.position.set(p.x+sin(.22)*d*.62,d*.79,p.z+cos(.22)*d*.62);cam.lookAt(p.x,.7,p.z);
+   const yaw=theme==='trail'?0:.22;
+   cam.position.set(p.x+sin(yaw)*d*.62,d*.79,p.z+cos(yaw)*d*.62);cam.lookAt(p.x,.7,p.z);
    pose(hero,p,dt,false);
-   for(const b of trees){
+   if(theme==='trail'){
+    trailView();
+    const mood=zone(Math.floor(distance/2.6));
+    const tone=mood==='gems'?0xb6bcfa:mood==='fruit'?0xffd38c:0xffefcd;
+    sun.color.lerp(targetColor.setHex(tone),Math.min(1,dt*2));
+    if(mood==='gems')for(let j=0;j<22;j++)stamp('pollen',sin(j*4)*6,1.4+sin(t+j),8*cos(j*4.11),t,.48+.17*cos(t*3+j));
+   }
+   for(const b of theme==='trail'?track:trees){
     const age=t-b.cut,u=Math.min(1,age/.2),grow=Math.max(0,Math.min(1,(age-1.79)/.53));
     const scale=age<.2?1-u*u:grow*(1+.18*sin(PI*grow));
     // Clear the line of sight just in front of the player.
@@ -198,6 +266,10 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
     }
     const u=Math.min(1,(t-hitTime)/.41),pop=i!==hit||still?1:1-(1-u)**3+.19*sin(PI*u);
     stamp(k,b.x,.036,b.z,k==='bench'?.19:0,model[2]*pop);
+    if(k==='birds')stamp('robin',b.x+.21,2.07+.15*Math.abs(sin(t*2)),b.z+.43,t,.8);
+    if(k==='firepit')for(let j=0;j<4;j++)stamp('pollen',b.x+.5*sin(j*6+t),1.2+(t+j*.65)%2,b.z+.32*cos(j+t),t,.64);
+    if(k==='hive')for(let j=0;j<3;j++)stamp('visitor25',b.x+sin(t*2+j)*1.3,1.85+.33*sin(t*3+j),b.z+.84*cos(t*2+j),t,.55);
+    if(k==='fountain'||k==='falls')stamp('ripple',b.x+.54,.27,b.z+.5,t,.41+t%1);
     if(k==='pond')stamp('koi',b.x+sin(t)*.75,.224,b.z+cos(t)*.48,t+H,.68);
     if(k==='lantern')stamp('spark',b.x,.6*sin(t*1.7)+2.2,b.z+.59,t,.76);
     if(i===hit&&u<1&&!still)for(let j=0;j<8;j++)stamp('petal',b.x+sin(j*2.4)*1.28,u*2.7,b.z+cos(j*2.4)*1.28,j,1.4*(1-u),t*5);
@@ -270,7 +342,7 @@ function littleIsland(R,type,theme,S,models,pose,steer,sfx,pulse,still){
   if(tot>=1/25||dt===0){tot=0;R.shadowMap.needsUpdate=true}
   R.render(scene,cam)
  }
- return {type,step,draw,tap,get count(){return count},get moving(){return speed},
+ return {type,step,draw,tap,change,get theme(){return theme},get label(){return names[theme==='trail'?zone(Math.floor(distance/2.6)):theme]},get bearing(){return angle},get stream(){return theme==='trail'},get count(){return count},get moving(){return speed},
   setPace(v){speed=v},select(key){selected=key},toggle(){editing=!editing;return editing},
   dispose(){sun.shadow.dispose();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();if(o.material&&o.material!==mat)o.material.dispose()})}}
 }
